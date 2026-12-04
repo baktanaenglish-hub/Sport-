@@ -17,6 +17,7 @@ jobs:
       - run: npm install
       - run: npm run prepare-www
       - run: npx cap add android
+      - run: npx @capacitor/assets generate --android
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
