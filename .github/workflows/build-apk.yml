@@ -18,6 +18,7 @@ jobs:
       - run: npm run prepare-www
       - run: sed -i "s/__BUILD__/${{ github.run_number }}/" www/index.html
       - run: npx cap add android
+      - run: sh native/setup-android.sh
       - run: npx @capacitor/assets generate --android
       - run: npx cap sync android
       - name: Use fixed signing key (so updates install over old versions)

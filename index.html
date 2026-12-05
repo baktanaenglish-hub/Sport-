@@ -883,10 +883,24 @@ section.step{display:flex;flex-direction:column;gap:12px}
       d.innerHTML = '<div style="background:var(--surface,#fff);color:var(--ink,#12302e);border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;font-family:var(--font-body,sans-serif)">'
         + '<div style="font-size:22px;font-weight:700;margin-bottom:8px">יש גרסה חדשה</div>'
         + '<div style="color:var(--muted,#5b7270);margin-bottom:20px">להורדה והתקנה של העדכון לחצו על הכפתור.</div>'
-        + '<a id="upd-go" href="' + a.browser_download_url + '" target="_blank" style="display:block;background:var(--primary,#0f766e);color:var(--primary-ink,#fff);border-radius:14px;padding:14px;font-size:18px;font-weight:700;text-decoration:none">הורדת העדכון</a>'
+        + '<button id="upd-go" style="display:block;width:100%;border:0;background:var(--primary,#0f766e);color:var(--primary-ink,#fff);border-radius:14px;padding:14px;font-size:18px;font-weight:700">עדכון עכשיו</button>'
+        + '<div id="upd-msg" style="margin-top:10px;color:var(--muted,#5b7270);font-size:15px;min-height:20px"></div>'
         + '<button id="upd-no" style="margin-top:10px;background:none;border:0;color:var(--muted,#5b7270);font-size:16px;padding:10px">אחר כך</button></div>';
       document.body.appendChild(d);
       d.querySelector('#upd-no').onclick = function(){ d.remove(); };
+      var msg = d.querySelector('#upd-msg'), go = d.querySelector('#upd-go');
+      go.onclick = function(){
+        var P = window.Capacitor.registerPlugin('ApkInstaller');
+        go.disabled = true; go.style.opacity = .6; msg.textContent = 'מוריד...';
+        P.addListener('progress', function(e){ msg.textContent = 'מוריד... ' + e.percent + '%'; });
+        P.install({ url: a.browser_download_url }).then(function(){
+          msg.textContent = 'אשרו את ההתקנה במסך שנפתח.'; go.disabled = false; go.style.opacity = 1;
+        }).catch(function(err){
+          go.disabled = false; go.style.opacity = 1;
+          if (err && /need_permission/.test(err.message || err)) msg.textContent = 'אפשרו "התקנת אפליקציות" לאפליקציה, חזרו ולחצו שוב.';
+          else { msg.innerHTML = 'ההורדה נכשלה. <a href="' + a.browser_download_url + '" target="_blank">הורדה ידנית</a>'; }
+        });
+      };
     }).catch(function(){});
 })();
 </script>
