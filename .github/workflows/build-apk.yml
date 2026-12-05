@@ -16,6 +16,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
       - run: npm run prepare-www
+      - run: sed -i "s/__BUILD__/${{ github.run_number }}/" www/index.html
       - run: npx cap add android
       - run: npx @capacitor/assets generate --android
       - run: npx cap sync android
@@ -30,4 +31,5 @@ jobs:
         with:
           tag_name: latest
           name: אימון קצר - APK
+          body: "build:${{ github.run_number }}"
           files: short-workout.apk

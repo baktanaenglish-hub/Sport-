@@ -867,6 +867,29 @@ section.step{display:flex;flex-direction:column;gap:12px}
   show('home');
 })();
 </script>
+<script>
+/* בדיקת עדכון: רק באפליקציית האנדרואיד. מספר הבנייה מוזרק בזמן הבנייה. */
+(function(){
+  var BUILD = '__BUILD__';
+  if (!window.Capacitor || !/^\d+$/.test(BUILD)) return;
+  fetch('https://api.github.com/repos/baktanaenglish-hub/Sport-/releases/tags/latest')
+    .then(function(r){ return r.json(); })
+    .then(function(rel){
+      var m = /build:(\d+)/.exec(rel.body || ''), a = (rel.assets || [])[0];
+      if (!m || !a || +m[1] <= +BUILD) return;
+      var d = document.createElement('div');
+      d.setAttribute('dir','rtl');
+      d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px';
+      d.innerHTML = '<div style="background:var(--surface,#fff);color:var(--ink,#12302e);border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;font-family:var(--font-body,sans-serif)">'
+        + '<div style="font-size:22px;font-weight:700;margin-bottom:8px">יש גרסה חדשה</div>'
+        + '<div style="color:var(--muted,#5b7270);margin-bottom:20px">להורדה והתקנה של העדכון לחצו על הכפתור.</div>'
+        + '<a id="upd-go" href="' + a.browser_download_url + '" target="_blank" style="display:block;background:var(--primary,#0f766e);color:var(--primary-ink,#fff);border-radius:14px;padding:14px;font-size:18px;font-weight:700;text-decoration:none">הורדת העדכון</a>'
+        + '<button id="upd-no" style="margin-top:10px;background:none;border:0;color:var(--muted,#5b7270);font-size:16px;padding:10px">אחר כך</button></div>';
+      document.body.appendChild(d);
+      d.querySelector('#upd-no').onclick = function(){ d.remove(); };
+    }).catch(function(){});
+})();
+</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
