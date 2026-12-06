@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0b0e13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,26 +15,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: one narrow column. Two tabs (workout, food). Big tap targets for tired hands. */
+/* Layout idea: one narrow column. Two tabs (workouts, plans). Big tap targets for tired hands. */
 :root{
-  --bg:#f3f7f6; --surface:#ffffff; --ink:#12302e; --muted:#5b7270;
-  --primary:#0f766e; --primary-ink:#ffffff; --accent:#e0476f; --line:#d5e2df; --soft:#e2f1ee;
-  --font-display:'Rubik','Heebo',system-ui,sans-serif; --font-body:'Heebo',system-ui,sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e1f1e; --surface:#16302e; --ink:#e8f3f1; --muted:#95b0ac;
-    --primary:#2dd4bf; --primary-ink:#06201d; --accent:#ff7a9c; --line:#274744; --soft:#1d3d3a; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0e1f1e; --surface:#16302e; --ink:#e8f3f1; --muted:#95b0ac;
-  --primary:#2dd4bf; --primary-ink:#06201d; --accent:#ff7a9c; --line:#274744; --soft:#1d3d3a; color-scheme:dark;
+  --bg:#0b0e13; --surface:#151a22; --ink:#eef2f7; --muted:#8f9bad;
+  --primary:#2f8cff; --primary-ink:#ffffff; --accent:#ff7a9c; --line:#252d3a; --soft:#1a2433; --link:#5aa9ff;
+  --font-display:'Rubik','Heebo',system-ui,sans-serif; --font-body:'Heebo',system-ui,sans-serif; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
 body{min-height:100%}
-main{max-width:520px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:22px}
+main{max-width:520px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px}
 h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.2}
 h1{font-size:30px}
 h2{font-size:19px}
@@ -43,35 +33,54 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:14px}
-.tab{min-height:46px;border:0;background:transparent;border-radius:10px;font-weight:700}
-.tab[aria-current="page"]{background:var(--surface);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.view{display:flex;flex-direction:column;gap:20px}
+#start{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.bnav{position:fixed;inset-inline:0;bottom:0;z-index:20;background:rgba(17,22,30,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;backdrop-filter:blur(10px)}
+.bnav button{border:0;background:transparent;color:var(--muted);min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;border-radius:12px}
+.bnav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav button[aria-current="page"]{color:var(--link)}
 
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.top p{color:var(--muted);margin-top:4px}
-.week{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:96px}
-.week b{font-family:var(--font-display);font-size:13px;font-weight:500;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top p{color:var(--muted);margin-top:2px;font-size:15px}
+.wk{display:inline-flex;align-items:center;gap:4px;color:var(--link);font-family:var(--font-display);font-weight:700;font-size:20px}
+.wk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.info{background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.info b{display:block;font-family:var(--font-display);font-size:17px}
+.info span.s{color:var(--muted);font-size:14px}
 .dots{display:flex;gap:6px}
 .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--primary)}
 .dot.on{background:var(--primary)}
+.wkc{display:flex;flex-direction:column;align-items:center;gap:4px}
 
 section.step{display:flex;flex-direction:column;gap:12px}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.chip{min-height:64px;border:2px solid var(--line);background:var(--surface);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px}
-.chip strong{font-family:var(--font-display);font-size:24px;line-height:1.1}
-.chip span{font-size:13px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{min-height:56px;border:2px solid transparent;background:var(--surface);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.chip strong{font-family:var(--font-display);font-size:22px;line-height:1.1}
+.chip span{font-size:12px;color:var(--muted)}
 .chip[aria-pressed="true"]{border-color:var(--primary);background:var(--soft)}
 .hint{color:var(--muted);font-size:15px}
 
-.cards{display:flex;flex-direction:column;gap:10px}
-.card{text-align:right;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
-.card[aria-pressed="true"]{border-color:var(--primary);background:var(--soft)}
-.card .letter{font-family:var(--font-display);font-weight:700;font-size:22px;width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;flex:none}
-.card h3{font-size:18px}
-.card ul{margin:6px 0 0;padding:0;list-style:none;color:var(--muted);font-size:15px}
+.cards{display:flex;flex-direction:column;gap:12px}
+.card{position:relative;overflow:hidden;text-align:right;border:2px solid transparent;background:var(--surface);border-radius:18px;padding:0;min-height:128px;display:block;color:#fff;isolation:isolate}
+.card::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--g)}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.72) 100%)}
+.card .art{position:absolute;inset-inline-end:-10px;top:6px;width:120px;height:120px;opacity:.22;z-index:-1}
+.card .art svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.card .in{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:124px;padding:10px 14px 12px;gap:14px}
+.card .st{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:rgba(10,14,20,.72);border-radius:999px;padding:3px 12px 3px 10px;font-size:13px;font-weight:500}
+.card .st i{width:12px;height:12px;border-radius:50%;border:2px solid var(--link);display:block}
+.card .st.ok i{background:#37d67a;border-color:#37d67a}
+.card h3{font-size:21px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.card .ex{font-size:13px;opacity:.85;margin-top:2px}
+.card .nums{font-size:15px;font-weight:500;margin-top:6px;font-variant-numeric:tabular-nums}
+.card[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.card[data-k="A"]{--g:linear-gradient(135deg,#17406b,#0e1d33)}
+.card[data-k="B"]{--g:linear-gradient(135deg,#5a2a63,#1b1233)}
+.card[data-k="C"]{--g:linear-gradient(135deg,#0f5a58,#0b2326)}
+
 .badge{display:inline-block;margin-inline-start:8px;font-family:var(--font-body);font-size:12px;font-weight:500;background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;vertical-align:middle}
 
-.go{min-height:60px;border:0;border-radius:16px;background:var(--primary);color:var(--primary-ink);font-family:var(--font-display);font-weight:700;font-size:20px;padding:12px 18px;width:100%}
+.go{min-height:58px;border:0;border-radius:16px;background:var(--primary);color:var(--primary-ink);font-family:var(--font-display);font-weight:700;font-size:20px;padding:12px 18px;width:100%}
 .go small{display:block;font-family:var(--font-body);font-weight:400;font-size:14px;opacity:.9}
 .ghost{min-height:52px;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 16px;font-weight:500}
 .ghost[aria-pressed="true"]{border-color:var(--primary);background:var(--soft);font-weight:700}
@@ -113,173 +122,80 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .done .stat b{font-family:var(--font-display);font-size:28px;font-variant-numeric:tabular-nums}
 .done .stat span{color:var(--muted);font-size:14px}
 
-/* food view */
-.food{display:flex;flex-direction:column;gap:26px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-.goals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
-.field input{min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;padding:6px 12px;width:100%;font-variant-numeric:tabular-nums}
-.pg{display:flex;flex-direction:column;gap:8px}
-.pg h3{font-size:15px;color:var(--muted);font-weight:500}
-.prefs{display:flex;flex-wrap:wrap;gap:8px}
-.pf{min-height:46px;border-radius:999px;border:2px solid var(--line);background:var(--surface);padding:6px 14px;display:inline-flex;align-items:center;gap:8px}
-.pf .st{font-size:12px;font-weight:700;color:var(--muted)}
-.pf[data-s="1"]{border-color:var(--primary);background:var(--soft)}
-.pf[data-s="1"] .st{color:var(--primary)}
-.pf[data-s="-1"]{border-color:var(--accent)}
-.pf[data-s="-1"] .nm{text-decoration:line-through;opacity:.75}
-.pf[data-s="-1"] .st{color:var(--accent)}
-.filters{display:flex;flex-wrap:wrap;gap:8px}
-.filters .ghost{min-height:44px;padding:6px 14px}
-.recipes{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
-.rc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.rc h3{font-size:18px}
-.rc .meta2{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
-.tag{border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--ink);font-variant-numeric:tabular-nums}
-.tag.k{background:var(--primary);color:var(--primary-ink);font-weight:500}
-.tag.fit{background:var(--accent);color:#fff}
-.rc p{color:var(--muted);font-size:15px}
-.rc .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rc .acts .ghost{min-height:46px;padding:6px 10px;font-size:15px}
-.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
-.list li:last-child{border-bottom:0}
-.x{min-height:40px;min-width:40px;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1}
-.meters{display:flex;flex-direction:column;gap:12px}
-.meter .lbl{display:flex;justify-content:space-between;font-size:15px;font-variant-numeric:tabular-nums}
-.meter .trk{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
-.meter .trk i{display:block;height:100%;width:0;background:var(--primary);border-radius:99px}
-.meter.over .trk i{background:var(--accent)}
-.manual{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
-.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-.tips li{padding-inline-start:14px;border-inline-start:4px solid var(--accent)}
-.note{font-size:13px;color:var(--muted)}
-
-.rc details{border-top:1px solid var(--line);padding-top:8px}
-.rc summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--primary);cursor:pointer}
-.rc summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
-.rc .body{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
-.rc h4{margin:0;font-family:var(--font-display);font-size:15px}
-.rc .body ul,.rc .body ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:3px;color:var(--ink);font-size:16px}
-.rc .body p{font-size:14px}
-.sub{font-size:15px;color:var(--muted);font-weight:500}
-.swap{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.swap li{display:flex;flex-direction:column;gap:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.swap li:last-child{border-bottom:0;padding-bottom:0}
-.swap span{color:var(--muted);font-size:15px}
-.shop h4{margin:10px 0 2px;font-family:var(--font-display);font-size:16px;display:flex;justify-content:space-between;align-items:center}
-.shop label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-.shop input{width:22px;height:22px;accent-color:var(--primary);flex:none}
-.shop label.have span{text-decoration:line-through;color:var(--muted)}
-.rc .acts{grid-template-columns:1fr}
-@media (max-width:420px){ .manual{grid-template-columns:1fr 1fr} .manual .field:first-child{grid-column:1 / -1} }
+/* plan */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.day i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;color:var(--ink);font-weight:700}
+.day.on i{background:var(--primary);border-color:var(--primary);color:#fff}
+.day.today{color:var(--link);font-weight:700}
+.day.today i{border-color:var(--link)}
+.pl{background:var(--surface);border-radius:16px;padding:6px 16px}
+.pl summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-display);font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+.pl summary::-webkit-details-marker{display:none}
+.pl ol{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.pl li b{display:block}
+.pl li span{color:var(--muted);font-size:14px}
+.pl li em{font-style:normal;color:var(--link);font-size:14px;font-weight:500}
 @media (prefers-reduced-motion: reduce){ .bar i,.ring .prog{transition:none} }
 </style>
 </head>
 <body>
 <main>
 
-<nav class="tabs" id="tabs" aria-label="מעבר בין אימון לאוכל">
-  <button class="tab" id="tabW" type="button">אימון</button>
-  <button class="tab" id="tabF" type="button">אוכל</button>
-</nav>
-
-<!-- HOME -->
-<div id="home" style="display:flex;flex-direction:column;gap:22px">
+<!-- HOME / WORKOUTS -->
+<div id="home" class="view">
   <header class="top">
     <div>
-      <h1>אימון קצר</h1>
+      <h1>אימונים</h1>
       <p>כמה זמן יש לך עכשיו?</p>
     </div>
-    <div class="week" aria-label="אימונים השבוע">
-      <b>השבוע</b>
+    <span class="wk" id="wkTitle"></span>
+  </header>
+
+  <div class="info">
+    <div>
+      <b>40 שניות עבודה · 20 מנוחה</b>
+      <span class="s">עצימות בינונית, עוצרים 1–2 חזרות לפני כשל</span>
+    </div>
+    <div class="wkc" aria-label="אימונים השבוע">
       <div class="dots" id="dots"></div>
       <span id="weekTxt" class="hint"></span>
     </div>
-  </header>
+  </div>
 
-  <section class="step" aria-labelledby="t1">
-    <h2 id="t1">1. זמן פנוי</h2>
+  <section class="step" aria-label="זמן פנוי">
     <div class="chips" id="times"></div>
     <p class="hint" id="timeHint"></p>
   </section>
 
-  <section class="step" aria-labelledby="t2">
-    <h2 id="t2">2. מעגל</h2>
-    <div class="cards" id="cards"></div>
-  </section>
+  <div class="cards" id="cards"></div>
 
   <button class="go" id="start" type="button"></button>
-
-  <section class="step" aria-labelledby="t3">
-    <h2 id="t3">היסטוריה</h2>
-    <p class="hint" id="histSum"></p>
-    <ul class="hist" id="hist"></ul>
-  </section>
 
   <p class="safety">עוצרים בכאב חד. אם מופיעה בליטה באמצע הבטן או לחץ באגן בזמן תרגיל, מקצרים את התנועה, ומתייעצים עם פיזיותרפיסטית רצפת אגן.</p>
 </div>
 
-<!-- FOOD -->
-<div id="food" class="food" hidden>
-  <header>
-    <h1>מתכונים לשבוע</h1>
-    <p class="hint">מכינים בזמן הפנוי כדי שברגע של עייפות יהיה משהו מוכן. הכול מחומרי גלם רגילים וזולים: קוטג׳, ביצים, שיבולת שועל, חומוס, בננות, ואבקת החלבון שכבר יש לך בבית.</p>
+<!-- PLAN -->
+<div id="plan" class="view" hidden>
+  <header class="top">
+    <div>
+      <h1>תכניות</h1>
+      <p>שלושה מעגלים שמתחלפים לפי הסדר</p>
+    </div>
+    <span class="wk" id="wkTitle2"></span>
   </header>
-
-  <section class="step" aria-labelledby="f2">
-    <h2 id="f2">1. מה את אוהבת?</h2>
-    <p class="hint">לוחצים על מזון כדי לעבור בין "אוהבת", "לא אוהבת" וניטרלי. מתכונים עם מה שלא אוהבת נעלמים, ומה שאוהבת עולה למעלה.</p>
-    <div class="panel" id="prefs"></div>
+  <section class="step">
+    <h2>השבוע</h2>
+    <div class="days" id="days"></div>
   </section>
-
-  <section class="step" aria-labelledby="f3">
-    <h2 id="f3">2. מתכונים</h2>
-    <div class="filters" id="filters"></div>
-    <ul class="recipes" id="recipes"></ul>
-    <p class="note">הערכים משוערים למנה אחת. מתכונים עם אבקה מחושבים לפי מנה של 30 גרם עם כ־120 קלוריות ו־24 גרם חלבון. אם האבקה שלך שונה, בודקים בתווית ומתאימים.</p>
+  <section class="step">
+    <h2>המעגלים</h2>
+    <div id="planList" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
-
-  <section class="step" aria-labelledby="f7">
-    <h2 id="f7">3. טריקים וחלופות זולות</h2>
-    <div class="panel">
-      <h3 class="sub">במקום לקנות</h3>
-      <ul class="swap">
-        <li><b>חטיף חלבון מוכן</b><span>חטיפי חלבון אפויים או כדורי אנרגיה, מכינים שמונה בבת אחת.</span></li>
-        <li><b>יוגורט חלבון</b><span>יוגורט טבעי רגיל עם חצי מנת אבקה, מעורבב היטב.</span></li>
-        <li><b>שמנת וקרם גבינה</b><span>קוטג׳ בבלנדר הופך לקרם חלק לעוגות, לדיפים ולקינוחים.</span></li>
-        <li><b>קמח בעוגות</b><span>חומוס מבושל טחון או שיבולת שועל טחונה.</span></li>
-        <li><b>גלידה</b><span>בננה קפואה או קוטג׳ עם קקאו בהקפאה.</span></li>
-      </ul>
-      <h3 class="sub">עם אבקת החלבון</h3>
-      <ul class="swap">
-        <li><b>בלי גושים</b><span>ממיסים קודם בכף נוזל קר עד שנוצר קרם, ורק אחר כך מוסיפים לשאר.</span></li>
-        <li><b>באפייה</b><span>לא מאריכים זמן אפייה, כי האבקה מייבשת. בננה, יוגורט או קוטג׳ שומרים על רכות.</span></li>
-        <li><b>חום</b><span>לא יוצקים אבקה ישירות לקפה רותח, כדי שלא תתגבש. מצננים רגע או מתחילים מקרח.</span></li>
-        <li><b>הרבה נפח, מעט קלוריות</b><span>מקציפים אבקה עם מים וקרח בבלנדר, ומקבלים קערה גדולה של מוס.</span></li>
-        <li><b>טעמים</b><span>וניל מתאים לכל מתוק ולעוגות גבינה, שוקולד לקפה, לברוניז ולפודינג.</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="step" aria-labelledby="f4">
-    <h2 id="f4">4. ההכנה והקניות של השבוע</h2>
-    <div class="panel">
-      <p class="hint" id="prepEmpty">עוד לא בחרת. לוחצים "להכנה" במתכון.</p>
-      <div id="shopWrap"></div>
-      <button class="ghost" id="copyShop" type="button">העתקת הרשימה (בלי מה שיש בבית)</button>
-      <p class="note" id="copyMsg" aria-live="polite"></p>
-    </div>
-  </section>
-
-  <section class="step" aria-labelledby="f6">
-    <h2 id="f6">כשהוא מזמין בלילה</h2>
-    <ul class="tips">
-      <li>מחליטים לפני שמזמינים: חצי מנה, מנה קטנה אחת, או טעימה מהצלחת שלו.</li>
-      <li>לפני ההזמנה שותים כוס מים או תה, ואוכלים משהו מוכן מהרשימה, למשל מוס חלבון, גלידת קוטג׳ או עוגת כוס שוקולד.</li>
-      <li>את המתוק בוחרים מראש מהמתוק המוכן בבית, ואם בכל זאת מזמינים, מזמינים אחד לשניכם.</li>
-      <li>אחרי ערב כזה ארוחת הבוקר חוזרת לשגרה, בלי לפצות ובלי לדלג.</li>
-    </ul>
+  <section class="step">
+    <h2>היסטוריית אימונים</h2>
+    <p class="hint" id="histSum"></p>
+    <ul class="hist" id="hist"></ul>
   </section>
 </div>
 
@@ -319,6 +235,11 @@ section.step{display:flex;flex-direction:column;gap:12px}
 
 </main>
 
+<nav class="bnav" id="bnav" aria-label="ניווט ראשי">
+  <button type="button" id="tabW" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>אימונים</button>
+  <button type="button" id="tabP" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>תכניות</button>
+</nav>
+
 <script>
 (function(){
   var WORK = 40, REST = 20, READY = 5, GOAL = 3;
@@ -344,138 +265,6 @@ section.step{display:flex;flex-direction:column;gap:12px}
   };
   var TIMES = [ {min:5, rounds:1}, {min:10, rounds:2}, {min:15, rounds:3}, {min:20, rounds:5} ];
 
-  /* ---------- food data ---------- */
-  var FOODS = [
-    { g: 'חלבון', items: [['powder','אבקת חלבון'],['egg','ביצים'],['cheese','קוטג׳ וגבינה לבנה'],['yogurt','יוגורט'],['tuna','טונה'],['chicken','עוף'],['turkey','הודו'],['tofu','טופו'],['legumes','קטניות (חומוס, עדשים)']] },
-    { g: 'פחמימות', items: [['oats','שיבולת שועל'],['pasta','פסטה'],['potato','תפוחי אדמה']] },
-    { g: 'ירקות ופירות', items: [['veg','ירקות'],['fruit','פירות ובננות']] },
-    { g: 'מתוק ונשנוש', items: [['choc','שוקולד וקקאו'],['nuts','חמאת בוטנים']] }
-  ];
-  var TYPES = { b: 'בוקר', m: 'ארוחה עיקרית', s: 'חטיף', d: 'מתוק' };
-  var RECIPES = [
-    /* ---- בוקר ---- */
-    { id:'oatbake', n:'שיבולת שועל אפויה בכוס', t:'b', k:320, p:30, m:12, s:'מנה אחת', ing:['oats','powder','fruit'],
-      list:['40 גרם שיבולת שועל (חצי כוס)','חצי בננה בשלה','מנת אבקת חלבון אחת (וניל או שוקולד)','שליש כוס מים או חלב','חצי כפית אבקת אפייה וקינמון'],
-      steps:['מועכים את הבננה בקערה עמידה לחום ומערבבים עם כל השאר.','אופים 15 דקות ב־180 מעלות, או 3 דקות במיקרוגל.','אפשר להוסיף כף יוגורט למעלה.'] },
-    { id:'cottagepan', n:'פנקייק קוטג׳ ושיבולת שועל', t:'b', k:275, p:21, m:15, s:'3 פנקייקים', ing:['cheese','egg','oats'],
-      list:['100 גרם קוטג׳','ביצה','30 גרם שיבולת שועל (3 כפות מלאות)','כפית וניל וקינמון'],
-      steps:['טוחנים הכול בבלנדר לבלילה חלקה.','מטגנים במחבת נון־סטיק על אש בינונית, 2 דקות מכל צד.','מגישים עם פרי או כפית דבש.'] },
-    { id:'bananapan', n:'פנקייק בננה, ביצים ואבקה', t:'b', k:315, p:25, m:12, s:'מנה אחת (4 פנקייקים קטנים)', ing:['egg','fruit','powder'],
-      list:['בננה בשלה','2 ביצים','חצי מנת אבקת חלבון','קמצוץ קינמון'],
-      steps:['מועכים את הבננה היטב ומערבבים עם הביצים והאבקה.','מטגנים כף־כף במחבת קטנה עם מעט שמן.','אפשר להקפיא בשקית ולחמם בטוסטר.'] },
-    { id:'mugegg', n:'ביצים בכוס (מיקרוגל)', t:'b', k:200, p:18, m:4, s:'מנה אחת', ing:['egg','cheese','veg'],
-      list:['2 ביצים','50 גרם קוטג׳','חופן ירקות קצוצים (תרד, פלפל, בצל ירוק)','מלח ופלפל'],
-      steps:['מערבבים הכול בכוס גדולה משומנת.','מיקרוגל 90 שניות, מערבבים, ועוד 45–60 שניות.'] },
-    { id:'chia', n:'פודינג צ׳יה עם אבקה', t:'b', k:250, p:21, m:5, s:'צנצנת אחת', ing:['powder'],
-      list:['2 כפות צ׳יה','150 מ״ל חלב 1.5% או משקה שקדים','חצי מנת אבקת חלבון','פרי קצוץ למעלה'],
-      steps:['מערבבים חלב ואבקה היטב עד שאין גושים, ואז מוסיפים צ׳יה.','משאירים במקרר לפחות 4 שעות או לילה.'] },
-    { id:'yogpowder', n:'יוגורט רגיל עם אבקה', t:'b', k:270, p:21, m:3, s:'מנה אחת', ing:['yogurt','powder','fruit','oats'],
-      list:['200 גרם יוגורט טבעי רגיל','חצי מנת אבקת חלבון','כף חלב להמסה','חצי כוס פרי חתוך','כף שיבולת שועל או גרנולה'],
-      steps:['ממיסים את האבקה בכף חלב עד קרם, ואז מערבבים לתוך היוגורט.','מוסיפים פרי ושיבולת. זה מחליף יוגורט חלבון יקר.'] },
-    { id:'eggmuf', n:'מאפיני ביצים וירקות', t:'b', k:150, p:13, m:25, s:'2 מאפינס (יוצא 4 מנות)', ing:['egg','veg'],
-      list:['8 ביצים','כוס ירקות קצוצים (תרד, פלפל, בצל ירוק)','50 גרם קוטג׳ (לא חובה)','מלח ופלפל'],
-      steps:['טורפים הכול ומחלקים ל־8 תבניות מאפינס.','אופים 20 דקות ב־180 מעלות.'], store:'נשמרים 4 ימים במקרר, ואפשר להקפיא.' },
-    { id:'overnight', n:'שיבולת שועל לילה עם אבקה', t:'b', k:340, p:25, m:5, s:'צנצנת אחת', ing:['oats','yogurt','powder','fruit'],
-      list:['40 גרם שיבולת שועל','100 גרם יוגורט טבעי','100 מ״ל חלב','חצי מנת אבקת חלבון','פרי קצוץ'],
-      steps:['ממיסים את האבקה בחלב, ומערבבים עם היוגורט והשיבולת בצנצנת.','משאירים במקרר ללילה, ומוסיפים פרי בבוקר.'] },
-
-    /* ---- ארוחות עיקריות ---- */
-    { id:'tunapatty', n:'קציצות טונה ותפוח אדמה', t:'m', k:230, p:30, m:30, s:'2 קציצות (יוצא 4)', ing:['tuna','potato','egg','veg'],
-      list:['2 קופסאות טונה במים, מסוננות','תפוח אדמה בינוני מבושל ומעוך','ביצה','בצל קצוץ ופטרוזיליה','פפריקה, מלח ופלפל'],
-      steps:['מערבבים הכול ומכדררים 4 קציצות שטוחות.','אופים 20 דקות ב־200 מעלות, הופכים באמצע.'], store:'נשמרות 3 ימים במקרר.' },
-    { id:'cottagequiche', n:'פשטידת קוטג׳ וברוקולי בלי בצק', t:'m', k:155, p:15, m:40, s:'פרוסה (יוצא 4)', ing:['cheese','egg','veg'],
-      list:['4 ביצים','250 גרם קוטג׳','300 גרם ברוקולי מבושל וקצוץ','בצל, מלח ופלפל'],
-      steps:['מערבבים ביצים וקוטג׳ ומוסיפים את הירקות.','יוצקים לתבנית משומנת ואופים 30 דקות ב־180 מעלות.'], store:'נשמרת 4 ימים במקרר.' },
-    { id:'eggpizza', n:'פיצה על בסיס ביצה וקוטג׳', t:'m', k:330, p:30, m:25, s:'פיצה אישית', ing:['egg','cheese','veg'],
-      list:['2 ביצים','100 גרם קוטג׳','כפית אורגנו','3 כפות רוטב עגבניות','30 גרם גבינה צהובה קלה','ירקות לתוספת'],
-      steps:['מערבבים ביצים, קוטג׳ ואורגנו ויוצקים בשכבה דקה על נייר אפייה.','אופים 12 דקות ב־200 מעלות.','מורחים רוטב, מוסיפים גבינה וירקות, ואופים עוד 8 דקות.'] },
-    { id:'tunapasta', n:'פסטה בקרם קוטג׳ וטונה', t:'m', k:460, p:46, m:15, s:'מנה אחת', ing:['tuna','cheese','pasta'],
-      list:['70 גרם פסטה יבשה','100 גרם קוטג׳','קופסת טונה במים','שן שום, לימון ופטרוזיליה','מעט ממי הבישול'],
-      steps:['מבשלים פסטה ומשאירים חצי כוס ממי הבישול.','טוחנים קוטג׳ עם שום, לימון ומעט מי בישול לקרם חלק.','מערבבים עם הפסטה החמה ועם הטונה.'] },
-    { id:'schnitzel', n:'שניצל עוף בציפוי שיבולת', t:'m', k:270, p:36, m:30, s:'שניצל אחד', ing:['chicken','oats','egg'],
-      list:['150 גרם חזה עוף פרוס דק','חצי ביצה טרופה','20 גרם שיבולת שועל טחונה','פפריקה, שום ומלח'],
-      steps:['טובלים בביצה ואחר כך בשיבולת עם התבלינים.','אופים 15 דקות ב־200 מעלות, הופכים באמצע.'] },
-    { id:'chickenbake', n:'חזה עוף בתנור', t:'m', k:250, p:40, m:35, s:'כ־150 גרם עוף (יוצא 5)', ing:['chicken'],
-      list:['800 גרם חזה עוף','לימון','4 שיני שום','פפריקה ומלח'],
-      steps:['מתבלים ומשהים לפחות חצי שעה.','אופים 25 דקות ב־200 מעלות, פורסים ומחלקים לקופסאות.'], store:'נשמר 4 ימים במקרר.' },
-    { id:'turkeyballs', n:'קציצות הודו בתנור', t:'m', k:190, p:26, m:30, s:'4 קציצות (יוצא 5 מנות)', ing:['turkey','oats','egg'],
-      list:['500 גרם הודו טחון','בצל מגורד','ביצה','2 כפות שיבולת שועל','תבלינים'],
-      steps:['מערבבים ומכדררים 20 כדורים.','אופים 20 דקות ב־200 מעלות.'], store:'נשמרות 4 ימים, ואפשר להקפיא.' },
-    { id:'shakshuka', n:'שקשוקה', t:'m', k:230, p:15, m:25, s:'מנה אחת', ing:['egg','veg'],
-      list:['2 ביצים','4 עגבניות או קופסת מרוסקות','פלפל, בצל ושום','פפריקה וכמון'],
-      steps:['מבשלים רוטב 15 דקות (אפשר להכין ל־5 ימים).','יוצרים גומות, שוברים ביצים ומכסים 6 דקות.'] },
-    { id:'lentil', n:'מרק עדשים', t:'m', k:230, p:14, m:40, s:'קערה', ing:['legumes','veg'],
-      list:['כוס עדשים כתומות','גזר, בצל ושום','כמון וכורכום','6 כוסות מים או ציר','לימון'],
-      steps:['מטגנים בצל ושום, מוסיפים גזר ותבלינים.','מוסיפים עדשים ומים ומבשלים 25 דקות.','טוחנים חלקית ומסחטים לימון.'], store:'מקפיאים בקופסאות אישיות.' },
-    { id:'tunasalad', n:'סלט טונה עם יוגורט', t:'m', k:150, p:27, m:8, s:'מנה אחת', ing:['tuna','yogurt','veg'],
-      list:['קופסת טונה במים','2 כפות יוגורט טבעי','מלפפון ובצל ירוק','לימון ומלח'],
-      steps:['מערבבים הכול.','מגישים עם ירקות או על פרוסת לחם מלא.'] },
-    { id:'tofu', n:'טופו אפוי', t:'m', k:190, p:19, m:30, s:'חצי מהכמות', ing:['tofu','veg'],
-      list:['300 גרם טופו קשה','2 כפות רוטב סויה','שום','כפית שמן'],
-      steps:['מייבשים את הטופו וחותכים לקוביות, מערבבים עם התיבול.','אופים 25 דקות ב־200 מעלות. מגישים עם ירקות.'] },
-
-    /* ---- חטיפים ---- */
-    { id:'boiled', n:'ביצים קשות', t:'s', k:140, p:12, m:12, s:'2 ביצים', ing:['egg'],
-      list:['6–8 ביצים'],
-      steps:['מבשלים 10 דקות במים רותחים, מצננים במים קרים ומקלפים.'], store:'נשמרות עד 5 ימים במקרר.' },
-    { id:'cottagedip', n:'דיפ קוטג׳ ועשבי תיבול', t:'s', k:110, p:11, m:5, s:'100 גרם דיפ עם ירקות', ing:['cheese','veg'],
-      list:['250 גרם קוטג׳','שן שום','לימון, מלח ופלפל','עשבי תיבול (פטרוזיליה, שמיר, בצל ירוק)','ירקות חתוכים להגשה'],
-      steps:['טוחנים הכול בבלנדר לקרם חלק.','מגישים עם מקלות ירקות.'], store:'נשמר 4 ימים במקרר.' },
-    { id:'hummus', n:'חומוס ביתי וירקות', t:'s', k:150, p:6, m:10, s:'3 כפות חומוס וירקות', ing:['legumes','veg'],
-      list:['קופסת חומוס מבושל','כף טחינה','לימון ושן שום','גזר, מלפפון ופלפל למקלות'],
-      steps:['טוחנים חומוס, טחינה, לימון ושום עם מעט מים לקרם חלק.','מגישים עם מקלות ירקות.'] },
-    { id:'chickroast', n:'חומוס קלוי בתנור', t:'s', k:170, p:7, m:30, s:'שליש מהכמות', ing:['legumes'],
-      list:['קופסת חומוס מבושל (240 גרם)','כף שמן זית','פפריקה, כמון ומלח'],
-      steps:['מייבשים היטב במגבת ומערבבים עם שמן ותבלינים.','אופים 30 דקות ב־220 מעלות, מנערים באמצע.'] },
-    { id:'balls', n:'כדורי אנרגיה עם אבקה', t:'s', k:190, p:14, m:10, s:'2 כדורים (יוצא 10)', ing:['oats','powder','nuts'],
-      list:['כוס שיבולת שועל','2 מנות אבקת חלבון','3 כפות חמאת בוטנים','2 כפות דבש','2–4 כפות מים לפי הצורך'],
-      steps:['מערבבים הכול לבצק דביק.','מכדררים 10 כדורים ומקררים שעה.'], store:'נשמרים שבוע במקרר.' },
-    { id:'bars', n:'חטיפי חלבון אפויים', t:'s', k:165, p:11, m:30, s:'חטיף אחד (יוצא 8)', ing:['oats','powder','egg','fruit','nuts'],
-      list:['2 כוסות שיבולת שועל','2 מנות אבקת חלבון','2 ביצים','בננה','חצי כוס חלב','2 כפות חמאת בוטנים','כפית אבקת אפייה וקינמון'],
-      steps:['מועכים את הבננה ומערבבים עם כל השאר.','לוחצים לתבנית משומנת ואופים 20 דקות ב־180 מעלות.','מצננים וחותכים ל־8 חטיפים.'], store:'נשמרים 4 ימים במקרר, ואפשר להקפיא.' },
-
-    /* ---- מתוקים ---- */
-    { id:'fluff', n:'מוס חלבון בנפח ענק', t:'d', k:120, p:24, m:8, s:'קערה גדולה אחת (עם מים)', ing:['powder'],
-      list:['מנת אבקת חלבון אחת (וניל או שוקולד)','150 מ״ל מים קרים (עם חלב 1.5% בערך 190 קלוריות)','5–6 קוביות קרח','אפשר: כפית קפה נמס או קקאו'],
-      steps:['שמים הכול בבלנדר חזק או בקערה גבוהה עם מקצף ידני.','מקציפים 4–5 דקות עד שהנפח מכפיל את עצמו לקצפת סמיכה.','אוכלים בכפית, או מקפיאים 20 דקות לגלידה רכה.'] },
-    { id:'nicecream', n:'גלידת בננה ואבקה', t:'d', k:165, p:13, m:5, s:'מנה אחת', ing:['fruit','powder'],
-      list:['בננה קפואה בפרוסות','חצי מנת אבקת חלבון','2–3 כפות חלב'],
-      steps:['טוחנים בבלנדר או במעבד מזון עד קרם גלידה.','אוכלים מיד, או מקפיאים 20 דקות.'] },
-    { id:'cottageice', n:'גלידת קוטג׳ וקקאו', t:'d', k:170, p:17, m:5, s:'כוס אחת (+ 2–3 שעות הקפאה)', ing:['cheese','choc'],
-      list:['150 גרם קוטג׳','כף קקאו','כפית דבש או ממתיק','אפשר: כפית קפה נמס'],
-      steps:['טוחנים בבלנדר לקרם חלק לגמרי.','מקפיאים בכוס 2–3 שעות ומערבבים פעם באמצע.'] },
-    { id:'brownies', n:'ברוניז חומוס וקקאו', t:'d', k:150, p:10, m:35, s:'2 ריבועים (יוצא 12)', ing:['legumes','choc','egg','powder'],
-      list:['קופסת חומוס מבושל (240 גרם), מנוקז ושטוף','2 ביצים','3 כפות קקאו','3 כפות דבש','מנת אבקת שוקולד אחת','כפית אבקת אפייה וקורט מלח','אפשר: חופן שבבי שוקולד'],
-      steps:['טוחנים הכול בבלנדר עד קרם חלק לגמרי, בלי גרגירים.','יוצקים לתבנית קטנה עם נייר אפייה.','אופים 25 דקות ב־175 מעלות. מצננים לפני החיתוך ל־12 ריבועים.'], store:'נשמרים 4 ימים במקרר.' },
-    { id:'cookies', n:'עוגיות שיבולת, בננה ואבקה', t:'d', k:160, p:9, m:25, s:'3 עוגיות (יוצא 12)', ing:['oats','fruit','powder'],
-      list:['2 בננות בשלות','כוס שיבולת שועל','מנת אבקת חלבון אחת','קינמון','אפשר: שבבי שוקולד או צימוקים'],
-      steps:['מועכים בננות ומערבבים עם השאר.','מניחים 12 כפות על תבנית.','אופים 12–15 דקות ב־180 מעלות.'] },
-    { id:'chocpudding', n:'פודינג שוקולד קרמי', t:'d', k:185, p:19, m:5, s:'כוסית', ing:['yogurt','powder','choc'],
-      list:['150 גרם יוגורט טבעי','חצי מנת אבקת שוקולד','כף קקאו','כפית דבש'],
-      steps:['ממיסים אבקה וקקאו בכף חלב, ואז מערבבים ביוגורט.','מקררים שעה לקרם סמיך.'] },
-    { id:'icecoffee', n:'אייס קפה חלבון', t:'d', k:220, p:31, m:5, s:'כוס גדולה', ing:['powder'],
-      list:['אספרסו כפול או 2 כפות קפה נמס','200 מ״ל חלב 1.5%','מנת אבקת וניל או שוקולד','קרח'],
-      steps:['ממיסים את האבקה בשפריץ חלב.','מוסיפים את השאר ומנערים בבקבוק או בבלנדר עם קרח.'] },
-    { id:'cheesecake', n:'עוגת גבינה קוטג׳ בלי בצק', t:'d', k:130, p:15, m:60, s:'פרוסה (יוצא 8)', ing:['cheese','egg','powder'],
-      list:['500 גרם קוטג׳','3 ביצים','2 מנות אבקת וניל','2 כפות דבש','מיץ וגרידת לימון'],
-      steps:['טוחנים הכול בבלנדר עד שהתערובת חלקה לגמרי.','יוצקים לתבנית עגולה משומנת ואופים 40 דקות ב־160 מעלות.','מכבים את התנור ומשאירים בתוכו עוד 20 דקות. מקררים לפחות 4 שעות.'], store:'נשמרת 4 ימים במקרר.' },
-    { id:'tiramisu', n:'טירמיסו בכוס', t:'d', k:250, p:31, m:10, s:'כוס אחת', ing:['cheese','powder','oats','choc'],
-      list:['150 גרם קוטג׳','חצי מנת אבקת וניל','אספרסו קר','2 עוגיות שיבולת מהמתכון למעלה או 2 ביסקוויטים','אבקת קקאו לפיזור'],
-      steps:['טוחנים קוטג׳ עם האבקה לקרם חלק.','בכוס שמים שכבת עוגיות טבולות באספרסו, שכבת קרם, וחוזרים על כך.','מקררים שעה ומפזרים קקאו.'] },
-    { id:'popsicle', n:'ארטיק תות וחלבון', t:'d', k:125, p:15, m:10, s:'ארטיק אחד (יוצא 2)', ing:['powder','fruit'],
-      list:['מנת אבקת וניל','200 מ״ל חלב 1.5%','100 גרם תותים או פרי אחר','תבניות ארטיק'],
-      steps:['טוחנים הכול בבלנדר.','יוצקים לתבניות ומקפיאים 4 שעות.'] },
-    { id:'mugcake', n:'עוגת שוקולד בכוס', t:'d', k:230, p:31, m:4, s:'כוס אחת', ing:['powder','egg','choc'],
-      list:['מנת אבקת שוקולד','ביצה','כף קקאו','חצי כפית אבקת אפייה','2 כפות יוגורט או חלב','אפשר: כפית שבבי שוקולד'],
-      steps:['מערבבים הכול בכוס גדולה משומנת עד קרם חלק.','מיקרוגל 60–75 שניות. לא יותר, כדי שלא תתייבש.'] },
-    { id:'bananapb', n:'בננה קפואה עם חמאת בוטנים', t:'d', k:140, p:4, m:10, s:'מנה אחת', ing:['fruit','nuts'],
-      list:['חצי בננה בפרוסות','כפית חמאת בוטנים'],
-      steps:['מורחים חמאת בוטנים בין שתי פרוסות בננה.','מקפיאים שעה.'] },
-    { id:'darkchoc', n:'שוקולד מריר, 2 קוביות', t:'d', k:60, p:1, m:0, s:'2 קוביות', ing:['choc'],
-      list:['שוקולד מריר 70% ומעלה'],
-      steps:['מניחים מראש מנה קטנה בצלוחית במקום לפתוח לוח שלם.'] }
-  ];
-
   function $(id){ return document.getElementById(id); }
   var store = {
     get: function(){ try { return JSON.parse(localStorage.getItem('shortWorkout') || '{}'); } catch(e){ return {}; } },
@@ -484,15 +273,13 @@ section.step{display:flex;flex-direction:column;gap:12px}
 
   var data = store.get();
   if(!data.log) data.log = [];
-  if(!data.pref) data.pref = {};
-  if(!data.have) data.have = {};
-  if(!data.prep) data.prep = [];
   function save(){ store.set(data); }
-  if(!data.v2){ data.v2 = 1; if(data.pref.powder === undefined) data.pref.powder = 1; data.prep = []; save(); }
+  function dayStart(d){ var x = new Date(d); x.setHours(0,0,0,0); return x.getTime(); }
+  if(!data.start){ data.start = (data.log.length ? data.log[0].t : Date.now()); }
 
+  data.start = dayStart(data.start) - new Date(data.start).getDay()*86400000; save();
   var sel = { time: 10, circuit: null };
   var run = null, timer = null, audio = null, wake = null;
-  var fType = 'all', showAll = false;
 
   function weekStart(d){
     var x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - x.getDay()); return x.getTime();
@@ -509,11 +296,24 @@ section.step{display:flex;flex-direction:column;gap:12px}
   function rounds(){ return TIMES.filter(function(t){ return t.min === sel.time; })[0].rounds; }
   function totalSecs(r){ return READY + r * 4 * WORK + (r * 4 - 1) * REST; }
 
+  var ART = {
+    A: '<path d="M8 8c0-3 2-5 4-5s4 2 4 5l-1 6 2 7M9 14l-2 7M7 11h10"/>',
+    B: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
+    C: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 10l5-2 5 2M9 21l3-7 3 7"/>'
+  };
+  function weekNo(){ return Math.max(1, Math.floor((weekStart(new Date()) - data.start) / (7*86400000)) + 1); }
+  function doneThisWeek(k){
+    var ws = weekStart(new Date());
+    return data.log.some(function(l){ return l.t >= ws && l.c === k; });
+  }
+  var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+
   function renderHome(){
     var n = weekCount();
+    $('wkTitle').innerHTML = 'שבוע ' + weekNo() + ' ' + CHEV;
     $('dots').innerHTML = '';
     for(var i=0;i<GOAL;i++){ var d = document.createElement('i'); d.className = 'dot' + (i < n ? ' on' : ''); $('dots').appendChild(d); }
-    $('weekTxt').textContent = n + ' מתוך ' + GOAL;
+    $('weekTxt').textContent = n + '/' + GOAL + ' השבוע';
 
     var tw = $('times'); tw.innerHTML = '';
     TIMES.forEach(function(t){
@@ -524,31 +324,53 @@ section.step{display:flex;flex-direction:column;gap:12px}
       tw.appendChild(b);
     });
     var r = rounds(), mins = Math.round(totalSecs(r)/60);
-    $('timeHint').textContent = r + (r === 1 ? ' סיבוב אחד' : ' סיבובים') + ' של 4 תרגילים, בערך ' + mins + ' דקות. 40 שניות עבודה ו־20 שניות מנוחה.';
+    $('timeHint').textContent = r + (r === 1 ? ' סיבוב אחד' : ' סיבובים') + ' של 4 תרגילים, בערך ' + mins + ' דקות.';
 
     var sug = suggested();
     if(!sel.circuit) sel.circuit = sug;
     var cw = $('cards'); cw.innerHTML = '';
     ['A','B','C'].forEach(function(k){
-      var c = CIRCUITS[k];
+      var c = CIRCUITS[k], ok = doneThisWeek(k);
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'card'; b.setAttribute('aria-pressed', String(sel.circuit === k));
-      b.innerHTML = '<span class="letter">' + 'אבג'['ABC'.indexOf(k)] + '</span><div><h3>' + c.name +
-        (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</h3><ul>' +
-        c.ex.map(function(e){ return '<li>' + e.n + '</li>'; }).join('') + '</ul></div>';
+      b.type = 'button'; b.className = 'card'; b.setAttribute('data-k', k); b.setAttribute('aria-pressed', String(sel.circuit === k));
+      var status = ok ? '<span class="st ok"><i></i>הושלם השבוע</span>' : (k === sug ? '<span class="st"><i></i>הבא בתור</span>' : '<span class="st"><i></i>מוכן</span>');
+      b.innerHTML = '<span class="art"><svg viewBox="0 0 24 24" aria-hidden="true">' + ART[k] + '</svg></span><span class="in">' + status +
+        '<span><h3>' + c.name + '</h3><span class="ex">' + c.ex.map(function(e){ return e.n; }).join(' · ') + '</span>' +
+        '<span class="nums" style="display:block">' + c.ex.length + ' תרגילים · ' + (r * c.ex.length) + ' סטים · ' + mins + ' דקות</span></span></span>';
       b.onclick = function(){ sel.circuit = k; renderHome(); };
       cw.appendChild(b);
     });
-    renderHist();
     $('start').innerHTML = 'מתחילות<small>' + CIRCUITS[sel.circuit].name + ' · ' + sel.time + ' דקות</small>';
+  }
+
+  var DAYN = ['א','ב','ג','ד','ה','ו','ש'];
+  function renderPlan(){
+    $('wkTitle2').innerHTML = 'שבוע ' + weekNo() + ' ' + CHEV;
+    var ws = weekStart(new Date()), today = new Date().getDay(), dw = $('days'); dw.innerHTML = '';
+    for(var i=0;i<7;i++){
+      var from = ws + i*86400000, to = from + 86400000;
+      var on = data.log.some(function(l){ return l.t >= from && l.t < to; });
+      var el = document.createElement('div');
+      el.className = 'day' + (on ? ' on' : '') + (i === today ? ' today' : '');
+      el.innerHTML = '<i>' + (on ? '✓' : '') + '</i>' + DAYN[i];
+      dw.appendChild(el);
+    }
+    var sug = suggested(), pl = $('planList'); pl.innerHTML = '';
+    ['A','B','C'].forEach(function(k){
+      var c = CIRCUITS[k], d = document.createElement('details'); d.className = 'pl';
+      if(k === sug) d.open = true;
+      d.innerHTML = '<summary><span>' + 'אבג'['ABC'.indexOf(k)] + '. ' + c.name + (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</span><span class="wk">' + CHEV + '</span></summary><ol>' +
+        c.ex.map(function(e){ return '<li><b>' + e.n + '</b><em>' + e.r + '</em><br><span>' + e.c + '</span></li>'; }).join('') + '</ol>';
+      pl.appendChild(d);
+    });
+    renderHist();
   }
 
   function renderHist(){
     var h = $('hist'); h.innerHTML = '';
     var log = data.log.slice().reverse();
     if(!log.length){ $('histSum').textContent = 'עדיין אין אימונים. אחרי האימון הראשון הם יופיעו כאן.'; return; }
-    var totalMin = data.log.reduce(function(a,l){ return a + (l.min || 0); }, 0);
-    $('histSum').textContent = 'סך הכול ' + data.log.length + ' אימונים, ' + totalMin + ' דקות.';
+    var tm = data.log.reduce(function(a,l){ return a + (l.min || 0); }, 0); $('histSum').textContent = 'סך הכול ' + data.log.length + ' אימונים, ' + tm + ' דקות.';
     log.slice(0, 15).forEach(function(l){
       var li = document.createElement('li');
       var d = new Date(l.t), ds = '';
@@ -558,136 +380,6 @@ section.step{display:flex;flex-direction:column;gap:12px}
       h.appendChild(li);
     });
   }
-
-  /* ---------- food ---------- */
-  function recipeById(id){ return RECIPES.filter(function(r){ return r.id === id; })[0]; }
-  function li(html){ var e = document.createElement('li'); e.innerHTML = html; return e; }
-
-  function renderPrefs(){
-    var box = $('prefs'); box.innerHTML = '';
-    FOODS.forEach(function(g){
-      var wrap = document.createElement('div'); wrap.className = 'pg';
-      var h = document.createElement('h3'); h.textContent = g.g; wrap.appendChild(h);
-      var row = document.createElement('div'); row.className = 'prefs';
-      g.items.forEach(function(it){
-        var s = data.pref[it[0]] || 0;
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'pf'; b.setAttribute('data-s', String(s));
-        var label = s === 1 ? 'אוהבת' : (s === -1 ? 'לא אוהבת' : '');
-        b.setAttribute('aria-label', it[1] + (label ? ', ' + label : ', לא סומן'));
-        var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it[1];
-        var st = document.createElement('span'); st.className = 'st'; st.textContent = label;
-        b.appendChild(nm); if(label) b.appendChild(st);
-        b.onclick = function(){
-          var cur = data.pref[it[0]] || 0, nxt = cur === 0 ? 1 : (cur === 1 ? -1 : 0);
-          if(nxt === 0) delete data.pref[it[0]]; else data.pref[it[0]] = nxt;
-          save(); renderPrefs(); renderRecipes();
-        };
-        row.appendChild(b);
-      });
-      wrap.appendChild(row); box.appendChild(wrap);
-    });
-  }
-
-  function score(r){ return r.ing.reduce(function(a,i){ return a + (data.pref[i] === 1 ? 1 : 0); }, 0); }
-  function isBad(r){ return r.ing.some(function(i){ return data.pref[i] === -1; }); }
-
-  function renderRecipes(){
-    var f = $('filters'); f.innerHTML = '';
-    var chips = [['all','הכול'], ['b','בוקר'], ['m','ארוחה עיקרית'], ['s','חטיף'], ['d','מתוק'], ['powder','עם אבקה']];
-    chips.forEach(function(t){
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'ghost'; b.textContent = t[1];
-      b.setAttribute('aria-pressed', String(fType === t[0]));
-      b.onclick = function(){ fType = t[0]; renderRecipes(); };
-      f.appendChild(b);
-    });
-
-    var list = RECIPES.filter(function(r){
-      if(fType === 'all') return true;
-      if(fType === 'powder') return r.ing.indexOf('powder') > -1;
-      return r.t === fType;
-    });
-    var hidden = 0;
-    list = list.filter(function(r){ if(isBad(r) && !showAll){ hidden++; return false; } return true; });
-    list = list.map(function(r, i){ return { r: r, i: i }; }).sort(function(a,b){ return (score(b.r) - score(a.r)) || (a.i - b.i); }).map(function(x){ return x.r; });
-
-    var ul = $('recipes'); ul.innerHTML = '';
-    list.forEach(function(r){
-      var item = document.createElement('li'); item.className = 'rc';
-      var inPrep = data.prep.indexOf(r.id) > -1;
-      var bad = isBad(r);
-      item.innerHTML = '<h3></h3><div class="meta2"><span class="tag k">' + r.k + ' קל׳</span><span class="tag">' + r.p + ' ג׳ חלבון</span><span class="tag">' + TYPES[r.t] + '</span>' +
-        (r.m ? '<span class="tag">' + r.m + ' דק׳</span>' : '') +
-        (score(r) > 0 && !bad ? '<span class="tag fit">מתאים לך</span>' : '') +
-        (bad ? '<span class="tag">יש בו משהו שלא אוהבת</span>' : '') + '</div>' +
-        '<p class="srv"></p>' +
-        '<details><summary>מצרכים והכנה</summary><div class="body"><h4>מצרכים</h4><ul class="il"></ul><h4>הכנה</h4><ol class="st"></ol><p class="sto"></p></div></details>' +
-        '<div class="acts"><button type="button" class="ghost prepbtn" aria-pressed="' + inPrep + '">' + (inPrep ? 'בהכנה ✓' : 'להכנה') + '</button></div>';
-      item.querySelector('h3').textContent = r.n;
-      item.querySelector('.srv').textContent = 'מנה: ' + r.s;
-      r.list.forEach(function(x){ var l = document.createElement('li'); l.textContent = x; item.querySelector('.il').appendChild(l); });
-      r.steps.forEach(function(x){ var l = document.createElement('li'); l.textContent = x; item.querySelector('.st').appendChild(l); });
-      if(r.store) item.querySelector('.sto').textContent = r.store; else item.querySelector('.sto').remove();
-      var pb = item.querySelector('.prepbtn');
-      pb.onclick = function(){
-        var ix = data.prep.indexOf(r.id);
-        if(ix > -1) data.prep.splice(ix, 1); else data.prep.push(r.id);
-        save();
-        var on = data.prep.indexOf(r.id) > -1;
-        pb.setAttribute('aria-pressed', String(on)); pb.textContent = on ? 'בהכנה ✓' : 'להכנה';
-        renderPrep();
-      };
-      ul.appendChild(item);
-    });
-    if(!list.length){
-      var e = document.createElement('li'); e.className = 'hint'; e.textContent = 'אין כאן מתכונים שמתאימים. אפשר להציג גם את המוסתרים.'; ul.appendChild(e);
-    }
-    if(hidden > 0 || showAll){
-      var li2 = document.createElement('li');
-      var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'ghost'; b2.style.width = '100%';
-      b2.textContent = showAll ? 'להסתיר שוב מתכונים עם מה שלא אוהבת' : hidden + ' מתכונים מוסתרים בגלל מה שלא אוהבת. להציג?';
-      b2.onclick = function(){ showAll = !showAll; renderRecipes(); };
-      li2.appendChild(b2); ul.appendChild(li2);
-    }
-  }
-
-  function renderPrep(){
-    var wrap = $('shopWrap'); wrap.innerHTML = '';
-    var chosen = data.prep.map(recipeById).filter(Boolean);
-    $('prepEmpty').hidden = chosen.length > 0; $('copyShop').hidden = chosen.length === 0; $('copyMsg').textContent = '';
-    chosen.forEach(function(r){
-      var box = document.createElement('div'); box.className = 'shop';
-      var h = document.createElement('h4');
-      var sp = document.createElement('span'); sp.textContent = r.n;
-      var x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'הסרת ' + r.n);
-      x.onclick = function(){ data.prep.splice(data.prep.indexOf(r.id), 1); save(); renderPrep(); renderRecipes(); };
-      h.appendChild(sp); h.appendChild(x); box.appendChild(h);
-      r.list.forEach(function(line){
-        var lb = document.createElement('label'); if(data.have[line]) lb.className = 'have';
-        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!data.have[line];
-        var t = document.createElement('span'); t.textContent = line;
-        cb.onchange = function(){ if(cb.checked) data.have[line] = 1; else delete data.have[line]; save(); renderPrep(); };
-        lb.appendChild(cb); lb.appendChild(t); box.appendChild(lb);
-      });
-      wrap.appendChild(box);
-    });
-    if(chosen.length){ var n = document.createElement('p'); n.className = 'note'; n.textContent = 'מסמנים מה שכבר יש בבית. הסימון נשמר.'; wrap.appendChild(n); }
-  }
-
-  function renderFood(){ renderPrefs(); renderRecipes(); renderPrep(); }
-
-  $('copyShop').onclick = function(){
-    var out = [];
-    data.prep.map(recipeById).filter(Boolean).forEach(function(r){
-      var lines = r.list.filter(function(l){ return !data.have[l]; });
-      if(lines.length){ out.push(r.n); lines.forEach(function(l){ out.push('- ' + l); }); out.push(''); }
-    });
-    var msg = $('copyMsg');
-    try {
-      navigator.clipboard.writeText(out.join('\n').trim()).then(function(){ msg.textContent = 'הרשימה הועתקה.'; }, function(){ msg.textContent = 'ההעתקה לא הצליחה. אפשר לסמן את הרשימה ולהעתיק ידנית.'; });
-    } catch(e){ msg.textContent = 'ההעתקה לא הצליחה. אפשר לסמן את הרשימה ולהעתיק ידנית.'; }
-  };
 
   /* ---------- sound ---------- */
   function beep(freq, dur){
@@ -719,16 +411,19 @@ section.step{display:flex;flex-direction:column;gap:12px}
     return ph;
   }
 
+  var VIEWS = ['home','plan','run','done'];
   function show(id){
-    ['home','food','run','done'].forEach(function(k){
-      var el = $(k);
-      if(k === id){ el.hidden = false; if(k === 'home') el.style.display = 'flex'; }
-      else { el.hidden = true; if(k === 'home') el.style.display = 'none'; }
+    VIEWS.forEach(function(k){ $(k).hidden = (k !== id); });
+    $('bnav').hidden = !(id === 'home' || id === 'plan');
+    Array.prototype.forEach.call($('bnav').querySelectorAll('button'), function(b){
+      b.setAttribute('aria-current', b.getAttribute('data-v') === id ? 'page' : 'false');
     });
-    $('tabs').hidden = !(id === 'home' || id === 'food');
-    $('tabW').setAttribute('aria-current', id === 'food' ? 'false' : 'page');
-    $('tabF').setAttribute('aria-current', id === 'food' ? 'page' : 'false');
     window.scrollTo(0,0);
+  }
+  function go(id){
+    if(id === 'home') renderHome();
+    else if(id === 'plan') renderPlan();
+    show(id);
   }
 
   function startRun(){
@@ -859,12 +554,12 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
 
   $('start').onclick = startRun;
-  $('again').onclick = function(){ renderHome(); show('home'); };
-  $('tabW').onclick = function(){ renderHome(); show('home'); };
-  $('tabF').onclick = function(){ renderFood(); show('food'); };
+  $('again').onclick = function(){ go('home'); };
+  Array.prototype.forEach.call($('bnav').querySelectorAll('button'), function(b){
+    b.onclick = function(){ go(b.getAttribute('data-v')); };
+  });
 
-  renderHome();
-  show('home');
+  go('home');
 })();
 </script>
 <script>
