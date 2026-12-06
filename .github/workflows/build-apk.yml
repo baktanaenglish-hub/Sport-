@@ -31,6 +31,10 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk short-workout.apk
+      - name: Verify the APK is signed with the fixed key
+        run: |
+          keytool -printcert -jarfile short-workout.apk | tee sig.txt
+          grep -q "EB:5A:23:66:76:A6:38:AE" sig.txt
       - uses: actions/upload-artifact@v4
         with: { name: short-workout-apk, path: short-workout.apk }
       - name: Publish release
