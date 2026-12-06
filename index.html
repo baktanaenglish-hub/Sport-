@@ -261,6 +261,11 @@ section.step{display:flex;flex-direction:column;gap:12px}
     <h2>המעגלים</h2>
     <div id="planList" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
+  <section class="step">
+    <h2>היסטוריית אימונים</h2>
+    <p class="hint" id="histSum"></p>
+    <ul class="hist" id="hist"></ul>
+  </section>
 </div>
 
 <!-- STATS -->
@@ -268,17 +273,24 @@ section.step{display:flex;flex-direction:column;gap:12px}
   <header class="top">
     <div>
       <h1>מדדים</h1>
-      <p class="hint" id="histSum"></p>
+      <p>משקל</p>
     </div>
   </header>
   <div class="tiles" id="tiles"></div>
+  <form class="panel" id="wForm">
+    <label class="field">משקל היום (ק״ג)
+      <input id="wIn" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="למשל 64.5" required>
+    </label>
+    <button class="go" type="submit">שמירה</button>
+    <p class="note">אפשר להעתיק את המספר מ-EufyLife אחרי השקילה.</p>
+  </form>
   <section class="step">
-    <h2>4 שבועות אחרונים</h2>
-    <div class="wbars" id="wbars"></div>
+    <h2>מגמה</h2>
+    <div class="panel" id="wChart"></div>
   </section>
   <section class="step">
-    <h2>היסטוריה</h2>
-    <ul class="hist" id="hist"></ul>
+    <h2>שקילות אחרונות</h2>
+    <ul class="hist" id="wList"></ul>
   </section>
 </div>
 
@@ -556,6 +568,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   if(!data.pref) data.pref = {};
   if(!data.have) data.have = {};
   if(!data.prep) data.prep = [];
+  if(!data.weights) data.weights = [];
   function save(){ store.set(data); }
   function dayStart(d){ var x = new Date(d); x.setHours(0,0,0,0); return x.getTime(); }
   if(!data.start){ data.start = (data.log.length ? data.log[0].t : Date.now()); }
@@ -648,31 +661,65 @@ section.step{display:flex;flex-direction:column;gap:12px}
         c.ex.map(function(e){ return '<li><b>' + e.n + '</b><em>' + e.r + '</em><br><span>' + e.c + '</span></li>'; }).join('') + '</ol>';
       pl.appendChild(d);
     });
-  }
-
-  function renderStats(){
-    var totalMin = data.log.reduce(function(a,l){ return a + (l.min || 0); }, 0);
-    var totalEx = data.log.reduce(function(a,l){ return a + (l.ex || 0); }, 0);
-    $('tiles').innerHTML = [[data.log.length,'אימונים'],[totalMin,'דקות'],[weekCount(),'השבוע'],[totalEx,'תרגילים']].map(function(t){
-      return '<div class="tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>';
-    }).join('');
-    var ws = weekStart(new Date()), counts = [], mx = 1;
-    for(var w=3; w>=0; w--){
-      var f = ws - w*7*86400000, t2 = f + 7*86400000;
-      var c = data.log.filter(function(l){ return l.t >= f && l.t < t2; }).length;
-      counts.push(c); if(c > mx) mx = c;
-    }
-    $('wbars').innerHTML = counts.map(function(c, i){
-      return '<div><b>' + c + '</b><i style="height:' + Math.round(c / mx * 70) + 'px"></i>' + (i === 3 ? 'השבוע' : 'לפני ' + (3 - i)) + '</div>';
-    }).join('');
     renderHist();
   }
+
+  function fmt(n){ return (Math.round(n*10)/10).toString(); }
+  function wAt(daysAgo){
+    var cut = Date.now() - daysAgo*86400000, best = null;
+    data.weights.forEach(function(w){ if(w.t <= cut) best = w; });
+    return best;
+  }
+  function delta(daysAgo){
+    var last = data.weights[data.weights.length-1], old = wAt(daysAgo);
+    if(!last || !old) return '–';
+    var d = last.kg - old.kg;
+    return (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d));
+  }
+  function renderStats(){
+    var ws = data.weights, last = ws[ws.length-1];
+    $('tiles').innerHTML = [[last ? fmt(last.kg) : '–','משקל אחרון (ק״ג)'],[delta(7),'שינוי בשבוע'],[delta(30),'שינוי בחודש'],[ws.length,'שקילות']].map(function(t){
+      return '<div class="tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>';
+    }).join('');
+    var pts = ws.slice(-30), c = $('wChart');
+    if(pts.length < 2){ c.innerHTML = '<p class="hint">אחרי שתי שקילות יופיע כאן גרף.</p>'; }
+    else {
+      var min = Math.min.apply(null, pts.map(function(w){return w.kg;})), max = Math.max.apply(null, pts.map(function(w){return w.kg;}));
+      if(max - min < 1){ min -= .5; max += .5; }
+      var t0 = pts[0].t, t1 = pts[pts.length-1].t || 1, W = 300, H = 110, xs = [];
+      var path = pts.map(function(w, i){
+        var x = 10 + (t1 === t0 ? i / (pts.length-1) : (w.t - t0) / (t1 - t0)) * (W - 20);
+        var y = 10 + (1 - (w.kg - min) / (max - min)) * (H - 20);
+        xs.push([x,y]); return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }).join(' ');
+      c.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;direction:ltr" role="img" aria-label="גרף משקל"><path d="' + path + '" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        xs.map(function(p){ return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="var(--primary)"/>'; }).join('') + '</svg>' +
+        '<div style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px"><span>' + fmt(max) + '</span><span>' + fmt(min) + '</span></div>';
+    }
+    var l = $('wList'); l.innerHTML = '';
+    ws.slice(-10).reverse().forEach(function(w){
+      var li = document.createElement('li'), ds;
+      try { ds = new Date(w.t).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' }); } catch(e){ ds = ''; }
+      li.innerHTML = '<span class="d">' + ds + '</span><span><b>' + fmt(w.kg) + '</b> ק״ג <button class="x" type="button" aria-label="מחיקה">✕</button></span>';
+      li.querySelector('.x').onclick = function(){ data.weights = data.weights.filter(function(z){ return z !== w; }); save(); renderStats(); };
+      l.appendChild(li);
+    });
+  }
+  $('wForm').onsubmit = function(e){
+    e.preventDefault();
+    var v = parseFloat($('wIn').value.replace(',', '.'));
+    if(!(v >= 20 && v <= 300)) return;
+    data.weights.push({ t: Date.now(), kg: v });
+    data.weights.sort(function(a,b){ return a.t - b.t; });
+    data.weights = data.weights.slice(-400);
+    save(); $('wIn').value = ''; renderStats();
+  };
 
   function renderHist(){
     var h = $('hist'); h.innerHTML = '';
     var log = data.log.slice().reverse();
     if(!log.length){ $('histSum').textContent = 'עדיין אין אימונים. אחרי האימון הראשון הם יופיעו כאן.'; return; }
-    $('histSum').textContent = 'התקדמות כללית';
+    var tm = data.log.reduce(function(a,l){ return a + (l.min || 0); }, 0); $('histSum').textContent = 'סך הכול ' + data.log.length + ' אימונים, ' + tm + ' דקות.';
     log.slice(0, 15).forEach(function(l){
       var li = document.createElement('li');
       var d = new Date(l.t), ds = '';
