@@ -2,7 +2,7 @@
   "name": "short-workout",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "prepare-www": "rm -rf www && mkdir www && cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png www/" },
+  "scripts": { "prepare-www": "rm -rf www && mkdir www && cp index.html manifest.webmanifest firebase-config.js sw.js icon.svg icon-192.png icon-512.png www/" },
   "dependencies": {
     "@capacitor/android": "^6.1.0",
     "@capacitor/core": "^6.1.0"

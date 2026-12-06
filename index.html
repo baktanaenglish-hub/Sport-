@@ -254,6 +254,25 @@ section.step{display:flex;flex-direction:column;gap:12px}
     <div id="planList" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
   <section class="step">
+    <h2>חשבון וגיבוי</h2>
+    <div class="panel" id="cloud">
+      <p class="hint" id="cloudNone" hidden>הסנכרון עדיין לא הוגדר.</p>
+      <form id="cloudIn" hidden style="display:flex;flex-direction:column;gap:10px">
+        <p class="hint">נכנסים עם מייל וסיסמה, וכל הנתונים נשמרים בענן ומתעדכנים בכל מכשיר.</p>
+        <label class="field">מייל<input id="cEmail" type="email" autocomplete="email" required></label>
+        <label class="field">סיסמה (לפחות 6 תווים)<input id="cPass" type="password" autocomplete="current-password" minlength="6" required></label>
+        <button class="go" type="submit">כניסה</button>
+        <button class="ghost" id="cUp" type="button">הרשמה (פעם ראשונה)</button>
+      </form>
+      <div id="cloudOut" hidden style="display:flex;flex-direction:column;gap:10px">
+        <p>מחוברת: <b id="cUser"></b></p>
+        <button class="ghost" id="cSync" type="button">סנכרון עכשיו</button>
+        <button class="ghost" id="cOut" type="button">התנתקות</button>
+      </div>
+      <p class="note" id="cloudMsg" aria-live="polite"></p>
+    </div>
+  </section>
+  <section class="step">
     <h2>היסטוריית אימונים</h2>
     <p class="hint" id="histSum"></p>
     <ul class="hist" id="hist"></ul>
@@ -365,6 +384,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   <button type="button" id="tabP" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>תכניות</button>
 </nav>
 
+<script src="firebase-config.js"></script>
 <script>
 (function(){
   var WORK = 40, REST = 20, READY = 5, GOAL = 3;
@@ -533,7 +553,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   if(!data.pref) data.pref = {};
   if(!data.have) data.have = {};
   if(!data.prep) data.prep = [];
-  function save(){ store.set(data); }
+  function save(){ data.mt = Date.now(); store.set(data); cloudPush(); }
   function dayStart(d){ var x = new Date(d); x.setHours(0,0,0,0); return x.getTime(); }
   if(!data.start){ data.start = (data.log.length ? data.log[0].t : Date.now()); }
 
@@ -803,7 +823,9 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
 
   var VIEWS = ['home','plan','food','run','done'];
+  var curView = 'home';
   function show(id){
+    curView = id;
     VIEWS.forEach(function(k){ $(k).hidden = (k !== id); });
     $('bnav').hidden = !(id === 'home' || id === 'plan' || id === 'food');
     Array.prototype.forEach.call($('bnav').querySelectorAll('button'), function(b){
@@ -813,7 +835,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
   function go(id){
     if(id === 'home') renderHome();
-    else if(id === 'plan') renderPlan();
+    else if(id === 'plan'){ renderPlan(); renderCloud(); }
     else if(id === 'food') renderFood();
     show(id);
   }
@@ -944,6 +966,81 @@ section.step{display:flex;flex-direction:column;gap:12px}
     sel.circuit = null;
     show('done');
   }
+
+
+  /* ---------- cloud sync (Firebase: email + password) ---------- */
+  var cloud = { api: null, user: null, timer: null, busy: false };
+  var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  function cMsg(t){ $('cloudMsg').textContent = t || ''; }
+  function renderCloud(){
+    var cfg = window.FIREBASE_CONFIG;
+    $('cloudNone').hidden = !!cfg;
+    $('cloudIn').hidden = !cfg || !!cloud.user;
+    $('cloudOut').hidden = !cfg || !cloud.user;
+    if(cloud.user) $('cUser').textContent = cloud.user.email;
+  }
+  function cloudInit(){
+    if(cloud.api) return cloud.api;
+    if(!window.FIREBASE_CONFIG) return Promise.reject(new Error('noconfig'));
+    cloud.api = Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]).then(function(m){
+      var app = m[0].initializeApp(window.FIREBASE_CONFIG);
+      var a = { auth: m[1].getAuth(app), A: m[1], db: m[2].getFirestore(app), F: m[2] };
+      a.A.onAuthStateChanged(a.auth, function(u){ cloud.user = u; renderCloud(); if(u) cloudPull(); });
+      return a;
+    }).catch(function(e){ cloud.api = null; throw e; });
+    return cloud.api;
+  }
+  function mergeRemote(r){
+    if(!r) return;
+    var seen = {};
+    data.log = (data.log || []).concat(r.log || []).filter(function(l){ var k = l.t + '|' + l.c; if(seen[k]) return false; seen[k] = 1; return true; })
+      .sort(function(a,b){ return a.t - b.t; }).slice(-200);
+    if((r.mt || 0) > (data.mt || 0)){ data.pref = r.pref || {}; data.have = r.have || {}; data.prep = r.prep || []; data.mt = r.mt; }
+    if(r.start && r.start < data.start) data.start = r.start;
+    store.set(data);
+  }
+  function cloudPull(){
+    cMsg('מסנכרנת...');
+    return cloudInit().then(function(a){
+      return a.F.getDoc(a.F.doc(a.db, 'users', cloud.user.uid)).then(function(snap){
+        if(snap.exists()){ try { mergeRemote(JSON.parse(snap.data().json)); } catch(e){} }
+        return cloudSend();
+      });
+    }).then(function(){ cMsg('הנתונים מסונכרנים.'); go(curView); }).catch(function(e){ cMsg('אין חיבור כרגע. הנתונים נשמרים בטלפון ויסונכרנו בהמשך.'); });
+  }
+  function cloudSend(){
+    return cloudInit().then(function(a){
+      if(!cloud.user) return;
+      return a.F.setDoc(a.F.doc(a.db, 'users', cloud.user.uid), { json: JSON.stringify(data), updated: Date.now() });
+    });
+  }
+  function cloudPush(){
+    if(typeof cloud === 'undefined' || !cloud) return;
+    if(!cloud.user) return;
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(function(){ cloudSend().catch(function(){}); }, 1500);
+  }
+  function authErr(e){
+    var c = (e && e.code) || '';
+    if(/invalid-credential|wrong-password|user-not-found/.test(c)) return 'מייל או סיסמה לא נכונים. אם זו הפעם הראשונה, לוחצים "הרשמה".';
+    if(/email-already/.test(c)) return 'המייל כבר רשום. לוחצים "כניסה".';
+    if(/weak-password/.test(c)) return 'הסיסמה קצרה מדי (לפחות 6 תווים).';
+    if(/invalid-email/.test(c)) return 'כתובת המייל לא תקינה.';
+    if(/network/.test(c) || !c) return 'אין חיבור לאינטרנט.';
+    return 'הפעולה נכשלה (' + c + ').';
+  }
+  function cAuth(kind){
+    var em = $('cEmail').value.trim(), pw = $('cPass').value;
+    cMsg('רגע...');
+    cloudInit().then(function(a){
+      return (kind === 'up' ? a.A.createUserWithEmailAndPassword : a.A.signInWithEmailAndPassword)(a.auth, em, pw);
+    }).then(function(){ $('cPass').value = ''; cMsg(''); }).catch(function(e){ cMsg(authErr(e)); });
+  }
+  $('cloudIn').onsubmit = function(e){ e.preventDefault(); cAuth('in'); };
+  $('cUp').onclick = function(){ cAuth('up'); };
+  $('cSync').onclick = function(){ cloudPull(); };
+  $('cOut').onclick = function(){ cloudInit().then(function(a){ return a.A.signOut(a.auth); }).then(function(){ cMsg('התנתקת. הנתונים נשארים בטלפון.'); }); };
+  if(window.FIREBASE_CONFIG){ cloudInit().catch(function(){}); }
 
   $('start').onclick = startRun;
   $('again').onclick = function(){ go('home'); };

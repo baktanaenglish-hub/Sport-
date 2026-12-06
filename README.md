@@ -7,3 +7,17 @@
 2. פתחו את הקובץ בטלפון ואשרו "התקנה ממקורות לא ידועים".
 
 ה-APK נבנה אוטומטית (Actions) בכל שינוי ב-`main`.
+
+## סנכרון לענן (Firebase)
+1. ב-console.firebase.google.com: Add project. אחר כך Build ← Authentication ← Get started ← Email/Password ← Enable.
+2. Build ← Firestore Database ← Create database (production mode). בלשונית Rules מדביקים:
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+  }
+}
+```
+3. Project settings ← Your apps ← Web (`</>`) ← רושמים אפליקציה ומעתיקים את `firebaseConfig`.
+4. מדביקים אותו ב-`firebase-config.js` במקום `null`.
