@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0b0e13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,24 +17,14 @@
 <style>
 /* Layout idea: one narrow column. Two tabs (workout, food). Big tap targets for tired hands. */
 :root{
-  --bg:#f3f7f6; --surface:#ffffff; --ink:#12302e; --muted:#5b7270;
-  --primary:#0f766e; --primary-ink:#ffffff; --accent:#e0476f; --line:#d5e2df; --soft:#e2f1ee;
-  --font-display:'Rubik','Heebo',system-ui,sans-serif; --font-body:'Heebo',system-ui,sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e1f1e; --surface:#16302e; --ink:#e8f3f1; --muted:#95b0ac;
-    --primary:#2dd4bf; --primary-ink:#06201d; --accent:#ff7a9c; --line:#274744; --soft:#1d3d3a; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0e1f1e; --surface:#16302e; --ink:#e8f3f1; --muted:#95b0ac;
-  --primary:#2dd4bf; --primary-ink:#06201d; --accent:#ff7a9c; --line:#274744; --soft:#1d3d3a; color-scheme:dark;
+  --bg:#0b0e13; --surface:#151a22; --ink:#eef2f7; --muted:#8f9bad;
+  --primary:#2f8cff; --primary-ink:#ffffff; --accent:#ff7a9c; --line:#252d3a; --soft:#1a2433; --link:#5aa9ff;
+  --font-display:'Rubik','Heebo',system-ui,sans-serif; --font-body:'Heebo',system-ui,sans-serif; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
 body{min-height:100%}
-main{max-width:520px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:22px}
+main{max-width:520px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px}
 h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.2}
 h1{font-size:30px}
 h2{font-size:19px}
@@ -43,35 +33,54 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:14px}
-.tab{min-height:46px;border:0;background:transparent;border-radius:10px;font-weight:700}
-.tab[aria-current="page"]{background:var(--surface);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.view{display:flex;flex-direction:column;gap:20px}
+#start{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.bnav{position:fixed;inset-inline:0;bottom:0;z-index:20;background:rgba(17,22,30,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;backdrop-filter:blur(10px)}
+.bnav button{border:0;background:transparent;color:var(--muted);min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;border-radius:12px}
+.bnav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav button[aria-current="page"]{color:var(--link)}
 
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.top p{color:var(--muted);margin-top:4px}
-.week{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:96px}
-.week b{font-family:var(--font-display);font-size:13px;font-weight:500;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top p{color:var(--muted);margin-top:2px;font-size:15px}
+.wk{display:inline-flex;align-items:center;gap:4px;color:var(--link);font-family:var(--font-display);font-weight:700;font-size:20px}
+.wk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.info{background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.info b{display:block;font-family:var(--font-display);font-size:17px}
+.info span.s{color:var(--muted);font-size:14px}
 .dots{display:flex;gap:6px}
 .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--primary)}
 .dot.on{background:var(--primary)}
+.wkc{display:flex;flex-direction:column;align-items:center;gap:4px}
 
 section.step{display:flex;flex-direction:column;gap:12px}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.chip{min-height:64px;border:2px solid var(--line);background:var(--surface);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px}
-.chip strong{font-family:var(--font-display);font-size:24px;line-height:1.1}
-.chip span{font-size:13px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{min-height:56px;border:2px solid transparent;background:var(--surface);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.chip strong{font-family:var(--font-display);font-size:22px;line-height:1.1}
+.chip span{font-size:12px;color:var(--muted)}
 .chip[aria-pressed="true"]{border-color:var(--primary);background:var(--soft)}
 .hint{color:var(--muted);font-size:15px}
 
-.cards{display:flex;flex-direction:column;gap:10px}
-.card{text-align:right;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
-.card[aria-pressed="true"]{border-color:var(--primary);background:var(--soft)}
-.card .letter{font-family:var(--font-display);font-weight:700;font-size:22px;width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;flex:none}
-.card h3{font-size:18px}
-.card ul{margin:6px 0 0;padding:0;list-style:none;color:var(--muted);font-size:15px}
+.cards{display:flex;flex-direction:column;gap:12px}
+.card{position:relative;overflow:hidden;text-align:right;border:2px solid transparent;background:var(--surface);border-radius:18px;padding:0;min-height:128px;display:block;color:#fff;isolation:isolate}
+.card::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--g)}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.72) 100%)}
+.card .art{position:absolute;inset-inline-end:-10px;top:6px;width:120px;height:120px;opacity:.22;z-index:-1}
+.card .art svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.card .in{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:124px;padding:10px 14px 12px;gap:14px}
+.card .st{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:rgba(10,14,20,.72);border-radius:999px;padding:3px 12px 3px 10px;font-size:13px;font-weight:500}
+.card .st i{width:12px;height:12px;border-radius:50%;border:2px solid var(--link);display:block}
+.card .st.ok i{background:#37d67a;border-color:#37d67a}
+.card h3{font-size:21px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.card .ex{font-size:13px;opacity:.85;margin-top:2px}
+.card .nums{font-size:15px;font-weight:500;margin-top:6px;font-variant-numeric:tabular-nums}
+.card[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.card[data-k="A"]{--g:linear-gradient(135deg,#17406b,#0e1d33)}
+.card[data-k="B"]{--g:linear-gradient(135deg,#5a2a63,#1b1233)}
+.card[data-k="C"]{--g:linear-gradient(135deg,#0f5a58,#0b2326)}
+
 .badge{display:inline-block;margin-inline-start:8px;font-family:var(--font-body);font-size:12px;font-weight:500;background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;vertical-align:middle}
 
-.go{min-height:60px;border:0;border-radius:16px;background:var(--primary);color:var(--primary-ink);font-family:var(--font-display);font-weight:700;font-size:20px;padding:12px 18px;width:100%}
+.go{min-height:58px;border:0;border-radius:16px;background:var(--primary);color:var(--primary-ink);font-family:var(--font-display);font-weight:700;font-size:20px;padding:12px 18px;width:100%}
 .go small{display:block;font-family:var(--font-body);font-weight:400;font-size:14px;opacity:.9}
 .ghost{min-height:52px;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 16px;font-weight:500}
 .ghost[aria-pressed="true"]{border-color:var(--primary);background:var(--soft);font-weight:700}
@@ -156,7 +165,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .note{font-size:13px;color:var(--muted)}
 
 .rc details{border-top:1px solid var(--line);padding-top:8px}
-.rc summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--primary);cursor:pointer}
+.rc summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--link);cursor:pointer}
 .rc summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
 .rc .body{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
 .rc h4{margin:0;font-family:var(--font-display);font-size:15px}
@@ -173,55 +182,108 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .shop label.have span{text-decoration:line-through;color:var(--muted)}
 .rc .acts{grid-template-columns:1fr}
 @media (max-width:420px){ .manual{grid-template-columns:1fr 1fr} .manual .field:first-child{grid-column:1 / -1} }
+
+/* plan + stats */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.day i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;color:var(--ink);font-weight:700}
+.day.on i{background:var(--primary);border-color:var(--primary);color:#fff}
+.day.today{color:var(--link);font-weight:700}
+.day.today i{border-color:var(--link)}
+.pl{background:var(--surface);border-radius:16px;padding:6px 16px}
+.pl summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-display);font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+.pl summary::-webkit-details-marker{display:none}
+.pl ol{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.pl li b{display:block}
+.pl li span{color:var(--muted);font-size:14px}
+.pl li em{font-style:normal;color:var(--link);font-size:14px;font-weight:500}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column}
+.tile b{font-family:var(--font-display);font-size:32px;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{color:var(--muted);font-size:14px}
+.wbars{display:flex;align-items:flex-end;justify-content:space-around;gap:10px;height:120px;background:var(--surface);border-radius:16px;padding:14px 16px 10px}
+.wbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;font-size:12px;color:var(--muted)}
+.wbars i{display:block;width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:var(--primary);min-height:4px}
+.wbars b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion: reduce){ .bar i,.ring .prog{transition:none} }
 </style>
 </head>
 <body>
 <main>
 
-<nav class="tabs" id="tabs" aria-label="מעבר בין אימון לאוכל">
-  <button class="tab" id="tabW" type="button">אימון</button>
-  <button class="tab" id="tabF" type="button">אוכל</button>
-</nav>
-
-<!-- HOME -->
-<div id="home" style="display:flex;flex-direction:column;gap:22px">
+<!-- HOME / WORKOUTS -->
+<div id="home" class="view">
   <header class="top">
     <div>
-      <h1>אימון קצר</h1>
+      <h1>אימונים</h1>
       <p>כמה זמן יש לך עכשיו?</p>
     </div>
-    <div class="week" aria-label="אימונים השבוע">
-      <b>השבוע</b>
+    <span class="wk" id="wkTitle"></span>
+  </header>
+
+  <div class="info">
+    <div>
+      <b>40 שניות עבודה · 20 מנוחה</b>
+      <span class="s">עצימות בינונית, עוצרים 1–2 חזרות לפני כשל</span>
+    </div>
+    <div class="wkc" aria-label="אימונים השבוע">
       <div class="dots" id="dots"></div>
       <span id="weekTxt" class="hint"></span>
     </div>
-  </header>
+  </div>
 
-  <section class="step" aria-labelledby="t1">
-    <h2 id="t1">1. זמן פנוי</h2>
+  <section class="step" aria-label="זמן פנוי">
     <div class="chips" id="times"></div>
     <p class="hint" id="timeHint"></p>
   </section>
 
-  <section class="step" aria-labelledby="t2">
-    <h2 id="t2">2. מעגל</h2>
-    <div class="cards" id="cards"></div>
-  </section>
+  <div class="cards" id="cards"></div>
 
   <button class="go" id="start" type="button"></button>
-
-  <section class="step" aria-labelledby="t3">
-    <h2 id="t3">היסטוריה</h2>
-    <p class="hint" id="histSum"></p>
-    <ul class="hist" id="hist"></ul>
-  </section>
 
   <p class="safety">עוצרים בכאב חד. אם מופיעה בליטה באמצע הבטן או לחץ באגן בזמן תרגיל, מקצרים את התנועה, ומתייעצים עם פיזיותרפיסטית רצפת אגן.</p>
 </div>
 
+<!-- PLAN -->
+<div id="plan" class="view" hidden>
+  <header class="top">
+    <div>
+      <h1>תכניות</h1>
+      <p>שלושה מעגלים שמתחלפים לפי הסדר</p>
+    </div>
+    <span class="wk" id="wkTitle2"></span>
+  </header>
+  <section class="step">
+    <h2>השבוע</h2>
+    <div class="days" id="days"></div>
+  </section>
+  <section class="step">
+    <h2>המעגלים</h2>
+    <div id="planList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+</div>
+
+<!-- STATS -->
+<div id="stats" class="view" hidden>
+  <header class="top">
+    <div>
+      <h1>מדדים</h1>
+      <p class="hint" id="histSum"></p>
+    </div>
+  </header>
+  <div class="tiles" id="tiles"></div>
+  <section class="step">
+    <h2>4 שבועות אחרונים</h2>
+    <div class="wbars" id="wbars"></div>
+  </section>
+  <section class="step">
+    <h2>היסטוריה</h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+</div>
+
 <!-- FOOD -->
-<div id="food" class="food" hidden>
+<div id="food" class="food view" hidden>
   <header>
     <h1>מתכונים לשבוע</h1>
     <p class="hint">מכינים בזמן הפנוי כדי שברגע של עייפות יהיה משהו מוכן. הכול מחומרי גלם רגילים וזולים: קוטג׳, ביצים, שיבולת שועל, חומוס, בננות, ואבקת החלבון שכבר יש לך בבית.</p>
@@ -318,6 +380,13 @@ section.step{display:flex;flex-direction:column;gap:12px}
 </div>
 
 </main>
+
+<nav class="bnav" id="bnav" aria-label="ניווט ראשי">
+  <button type="button" id="tabW" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>אימונים</button>
+  <button type="button" id="tabS" data-v="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>מדדים</button>
+  <button type="button" id="tabF" data-v="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg>תזונה</button>
+  <button type="button" id="tabP" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>תכניות</button>
+</nav>
 
 <script>
 (function(){
@@ -488,8 +557,11 @@ section.step{display:flex;flex-direction:column;gap:12px}
   if(!data.have) data.have = {};
   if(!data.prep) data.prep = [];
   function save(){ store.set(data); }
+  function dayStart(d){ var x = new Date(d); x.setHours(0,0,0,0); return x.getTime(); }
+  if(!data.start){ data.start = (data.log.length ? data.log[0].t : Date.now()); }
   if(!data.v2){ data.v2 = 1; if(data.pref.powder === undefined) data.pref.powder = 1; data.prep = []; save(); }
 
+  data.start = dayStart(data.start) - new Date(data.start).getDay()*86400000; save();
   var sel = { time: 10, circuit: null };
   var run = null, timer = null, audio = null, wake = null;
   var fType = 'all', showAll = false;
@@ -509,11 +581,24 @@ section.step{display:flex;flex-direction:column;gap:12px}
   function rounds(){ return TIMES.filter(function(t){ return t.min === sel.time; })[0].rounds; }
   function totalSecs(r){ return READY + r * 4 * WORK + (r * 4 - 1) * REST; }
 
+  var ART = {
+    A: '<path d="M8 8c0-3 2-5 4-5s4 2 4 5l-1 6 2 7M9 14l-2 7M7 11h10"/>',
+    B: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
+    C: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 10l5-2 5 2M9 21l3-7 3 7"/>'
+  };
+  function weekNo(){ return Math.max(1, Math.floor((weekStart(new Date()) - data.start) / (7*86400000)) + 1); }
+  function doneThisWeek(k){
+    var ws = weekStart(new Date());
+    return data.log.some(function(l){ return l.t >= ws && l.c === k; });
+  }
+  var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+
   function renderHome(){
     var n = weekCount();
+    $('wkTitle').innerHTML = 'שבוע ' + weekNo() + ' ' + CHEV;
     $('dots').innerHTML = '';
     for(var i=0;i<GOAL;i++){ var d = document.createElement('i'); d.className = 'dot' + (i < n ? ' on' : ''); $('dots').appendChild(d); }
-    $('weekTxt').textContent = n + ' מתוך ' + GOAL;
+    $('weekTxt').textContent = n + '/' + GOAL + ' השבוע';
 
     var tw = $('times'); tw.innerHTML = '';
     TIMES.forEach(function(t){
@@ -524,31 +609,70 @@ section.step{display:flex;flex-direction:column;gap:12px}
       tw.appendChild(b);
     });
     var r = rounds(), mins = Math.round(totalSecs(r)/60);
-    $('timeHint').textContent = r + (r === 1 ? ' סיבוב אחד' : ' סיבובים') + ' של 4 תרגילים, בערך ' + mins + ' דקות. 40 שניות עבודה ו־20 שניות מנוחה.';
+    $('timeHint').textContent = r + (r === 1 ? ' סיבוב אחד' : ' סיבובים') + ' של 4 תרגילים, בערך ' + mins + ' דקות.';
 
     var sug = suggested();
     if(!sel.circuit) sel.circuit = sug;
     var cw = $('cards'); cw.innerHTML = '';
     ['A','B','C'].forEach(function(k){
-      var c = CIRCUITS[k];
+      var c = CIRCUITS[k], ok = doneThisWeek(k);
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'card'; b.setAttribute('aria-pressed', String(sel.circuit === k));
-      b.innerHTML = '<span class="letter">' + 'אבג'['ABC'.indexOf(k)] + '</span><div><h3>' + c.name +
-        (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</h3><ul>' +
-        c.ex.map(function(e){ return '<li>' + e.n + '</li>'; }).join('') + '</ul></div>';
+      b.type = 'button'; b.className = 'card'; b.setAttribute('data-k', k); b.setAttribute('aria-pressed', String(sel.circuit === k));
+      var status = ok ? '<span class="st ok"><i></i>הושלם השבוע</span>' : (k === sug ? '<span class="st"><i></i>הבא בתור</span>' : '<span class="st"><i></i>מוכן</span>');
+      b.innerHTML = '<span class="art"><svg viewBox="0 0 24 24" aria-hidden="true">' + ART[k] + '</svg></span><span class="in">' + status +
+        '<span><h3>' + c.name + '</h3><span class="ex">' + c.ex.map(function(e){ return e.n; }).join(' · ') + '</span>' +
+        '<span class="nums" style="display:block">' + c.ex.length + ' תרגילים · ' + (r * c.ex.length) + ' סטים · ' + mins + ' דקות</span></span></span>';
       b.onclick = function(){ sel.circuit = k; renderHome(); };
       cw.appendChild(b);
     });
-    renderHist();
     $('start').innerHTML = 'מתחילות<small>' + CIRCUITS[sel.circuit].name + ' · ' + sel.time + ' דקות</small>';
+  }
+
+  var DAYN = ['א','ב','ג','ד','ה','ו','ש'];
+  function renderPlan(){
+    $('wkTitle2').innerHTML = 'שבוע ' + weekNo() + ' ' + CHEV;
+    var ws = weekStart(new Date()), today = new Date().getDay(), dw = $('days'); dw.innerHTML = '';
+    for(var i=0;i<7;i++){
+      var from = ws + i*86400000, to = from + 86400000;
+      var on = data.log.some(function(l){ return l.t >= from && l.t < to; });
+      var el = document.createElement('div');
+      el.className = 'day' + (on ? ' on' : '') + (i === today ? ' today' : '');
+      el.innerHTML = '<i>' + (on ? '✓' : '') + '</i>' + DAYN[i];
+      dw.appendChild(el);
+    }
+    var sug = suggested(), pl = $('planList'); pl.innerHTML = '';
+    ['A','B','C'].forEach(function(k){
+      var c = CIRCUITS[k], d = document.createElement('details'); d.className = 'pl';
+      if(k === sug) d.open = true;
+      d.innerHTML = '<summary><span>' + 'אבג'['ABC'.indexOf(k)] + '. ' + c.name + (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</span><span class="wk">' + CHEV + '</span></summary><ol>' +
+        c.ex.map(function(e){ return '<li><b>' + e.n + '</b><em>' + e.r + '</em><br><span>' + e.c + '</span></li>'; }).join('') + '</ol>';
+      pl.appendChild(d);
+    });
+  }
+
+  function renderStats(){
+    var totalMin = data.log.reduce(function(a,l){ return a + (l.min || 0); }, 0);
+    var totalEx = data.log.reduce(function(a,l){ return a + (l.ex || 0); }, 0);
+    $('tiles').innerHTML = [[data.log.length,'אימונים'],[totalMin,'דקות'],[weekCount(),'השבוע'],[totalEx,'תרגילים']].map(function(t){
+      return '<div class="tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>';
+    }).join('');
+    var ws = weekStart(new Date()), counts = [], mx = 1;
+    for(var w=3; w>=0; w--){
+      var f = ws - w*7*86400000, t2 = f + 7*86400000;
+      var c = data.log.filter(function(l){ return l.t >= f && l.t < t2; }).length;
+      counts.push(c); if(c > mx) mx = c;
+    }
+    $('wbars').innerHTML = counts.map(function(c, i){
+      return '<div><b>' + c + '</b><i style="height:' + Math.round(c / mx * 70) + 'px"></i>' + (i === 3 ? 'השבוע' : 'לפני ' + (3 - i)) + '</div>';
+    }).join('');
+    renderHist();
   }
 
   function renderHist(){
     var h = $('hist'); h.innerHTML = '';
     var log = data.log.slice().reverse();
     if(!log.length){ $('histSum').textContent = 'עדיין אין אימונים. אחרי האימון הראשון הם יופיעו כאן.'; return; }
-    var totalMin = data.log.reduce(function(a,l){ return a + (l.min || 0); }, 0);
-    $('histSum').textContent = 'סך הכול ' + data.log.length + ' אימונים, ' + totalMin + ' דקות.';
+    $('histSum').textContent = 'התקדמות כללית';
     log.slice(0, 15).forEach(function(l){
       var li = document.createElement('li');
       var d = new Date(l.t), ds = '';
@@ -719,16 +843,21 @@ section.step{display:flex;flex-direction:column;gap:12px}
     return ph;
   }
 
+  var VIEWS = ['home','plan','stats','food','run','done'];
   function show(id){
-    ['home','food','run','done'].forEach(function(k){
-      var el = $(k);
-      if(k === id){ el.hidden = false; if(k === 'home') el.style.display = 'flex'; }
-      else { el.hidden = true; if(k === 'home') el.style.display = 'none'; }
+    VIEWS.forEach(function(k){ $(k).hidden = (k !== id); });
+    $('bnav').hidden = !(id === 'home' || id === 'plan' || id === 'stats' || id === 'food');
+    Array.prototype.forEach.call($('bnav').querySelectorAll('button'), function(b){
+      b.setAttribute('aria-current', b.getAttribute('data-v') === id ? 'page' : 'false');
     });
-    $('tabs').hidden = !(id === 'home' || id === 'food');
-    $('tabW').setAttribute('aria-current', id === 'food' ? 'false' : 'page');
-    $('tabF').setAttribute('aria-current', id === 'food' ? 'page' : 'false');
     window.scrollTo(0,0);
+  }
+  function go(id){
+    if(id === 'home') renderHome();
+    else if(id === 'plan') renderPlan();
+    else if(id === 'stats') renderStats();
+    else if(id === 'food') renderFood();
+    show(id);
   }
 
   function startRun(){
@@ -859,12 +988,12 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
 
   $('start').onclick = startRun;
-  $('again').onclick = function(){ renderHome(); show('home'); };
-  $('tabW').onclick = function(){ renderHome(); show('home'); };
-  $('tabF').onclick = function(){ renderFood(); show('food'); };
+  $('again').onclick = function(){ go('home'); };
+  Array.prototype.forEach.call($('bnav').querySelectorAll('button'), function(b){
+    b.onclick = function(){ go(b.getAttribute('data-v')); };
+  });
 
-  renderHome();
-  show('home');
+  go('home');
 })();
 </script>
 <script>
