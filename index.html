@@ -1073,17 +1073,24 @@ section.step{display:flex;flex-direction:column;gap:12px}
       document.body.appendChild(d);
       d.querySelector('#upd-no').onclick = function(){ d.remove(); };
       var msg = d.querySelector('#upd-msg'), go = d.querySelector('#upd-go');
+      var url = a.browser_download_url;
+      function manual(t){ msg.innerHTML = (t ? t + ' ' : '') + '<a href="' + url + '" target="_blank" style="color:var(--link,#5aa9ff);font-weight:700">הורדה ידנית של העדכון</a>'; }
+      function reset(){ go.disabled = false; go.style.opacity = 1; }
       go.onclick = function(){
-        var P = window.Capacitor.registerPlugin('ApkInstaller');
-        go.disabled = true; go.style.opacity = .6; msg.textContent = 'מוריד...';
-        P.addListener('progress', function(e){ msg.textContent = 'מוריד... ' + e.percent + '%'; });
-        P.install({ url: a.browser_download_url }).then(function(){
-          msg.textContent = 'אשרו את ההתקנה במסך שנפתח.'; go.disabled = false; go.style.opacity = 1;
-        }).catch(function(err){
-          go.disabled = false; go.style.opacity = 1;
-          if (err && /need_permission/.test(err.message || err)) msg.textContent = 'אפשרו "התקנת אפליקציות" לאפליקציה, חזרו ולחצו שוב.';
-          else { msg.innerHTML = 'ההורדה נכשלה. <a href="' + a.browser_download_url + '" target="_blank">הורדה ידנית</a>'; }
-        });
+        go.disabled = true; go.style.opacity = .6; msg.textContent = 'מתחיל...';
+        var slow = setTimeout(function(){ reset(); manual('לוקח יותר מדי זמן.'); }, 12000);
+        try {
+          var P = window.Capacitor.registerPlugin('ApkInstaller');
+          try { P.addListener('progress', function(e){ clearTimeout(slow); msg.textContent = 'מוריד... ' + e.percent + '%'; }); } catch(e1){}
+          P.install({ url: url }).then(function(){
+            clearTimeout(slow); reset(); msg.textContent = 'אשרו את ההתקנה במסך שנפתח.';
+          }).catch(function(err){
+            clearTimeout(slow); reset();
+            var t = String((err && (err.message || err)) || '');
+            if (/need_permission/.test(t)) msg.textContent = 'אפשרו "התקנת אפליקציות" לאפליקציה, חזרו ולחצו שוב.';
+            else manual('העדכון האוטומטי נכשל (' + t.slice(0, 60) + ').');
+          });
+        } catch(e2){ clearTimeout(slow); reset(); manual('העדכון האוטומטי נכשל (' + String(e2 && e2.message || e2).slice(0, 60) + ').'); }
       };
     }).catch(function(){});
 })();
