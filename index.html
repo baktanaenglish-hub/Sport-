@@ -594,6 +594,16 @@ section.step{display:flex;flex-direction:column;gap:12px}
   if(!data.start){ data.start = (data.log.length ? data.log[0].t : Date.now()); }
 
   data.start = dayStart(data.start) - new Date(data.start).getDay()*86400000; save();
+  // One-time catch-up (7.12.2026): last week's three workouts counted, so this is week 2.
+  if(!data.seed2){
+    var seeded = [[2026,10,30,'A'],[2026,11,2,'B'],[2026,11,4,'C']].map(function(x){ return { t: new Date(x[0], x[1], x[2], 18, 0).getTime(), c: x[3], ex: 8, min: 10 }; });
+    var have = {}; data.log.forEach(function(l){ have[l.t + '|' + l.c] = 1; });
+    seeded.forEach(function(l){ if(!have[l.t + '|' + l.c]) data.log.push(l); });
+    data.log.sort(function(a,b){ return a.t - b.t; });
+    var wk1 = new Date(2026, 10, 29).getTime();
+    if(data.start > wk1) data.start = wk1;
+    data.seed2 = 1; save();
+  }
   var fType = 'all', showAll = false;
   var sel = { time: 10, circuit: null };
   var run = null, timer = null, audio = null, wake = null;
