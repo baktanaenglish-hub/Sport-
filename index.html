@@ -535,6 +535,9 @@ section.step{display:flex;flex-direction:column;gap:12px}
     { id:'bars', n:'חטיפי חלבון אפויים', t:'s', k:165, p:11, m:30, s:'חטיף אחד (יוצא 8)', ing:['oats','powder','egg','fruit','nuts'],
       list:['2 כוסות שיבולת שועל','2 מנות אבקת חלבון','2 ביצים','בננה','חצי כוס חלב','2 כפות חמאת בוטנים','כפית אבקת אפייה וקינמון'],
       steps:['מועכים את הבננה ומערבבים עם כל השאר.','לוחצים לתבנית משומנת ואופים 20 דקות ב־180 מעלות.','מצננים וחותכים ל־8 חטיפים.'], store:'נשמרים 4 ימים במקרר, ואפשר להקפיא.' },
+    { id:'proteinbrownie', n:'בראוניז חלבון בגבינה לבנה', t:'s', k:200, p:24, m:30, s:'חטיף אחד (יוצא 6)', ing:['powder','cheese','egg','oats','choc'],
+      list:['4 מנות אבקת חלבון (120 גרם)','250 גרם גבינה לבנה 5%','4 חלבונים','40 גרם שיבולת שועל טחונה לקמח','2 כפות קקאו (20 גרם)','כפית אבקת אפייה','כף סילאן או ממתיק','30 גרם שוקולד צ׳יפס לפיזור'],
+      steps:['מערבבים גבינה, חלבונים וסילאן.','מוסיפים את האבקות ומערבבים רק עד שהתערובת אחידה.','יוצקים לתבנית 20x20 עם נייר אפייה ומפזרים שוקולד צ׳יפס.','אופים 18–20 דקות ב־170 מעלות, ומוציאים כשהמרכז עדיין קצת רך כדי שלא יתייבש.','מצננים, מקררים שעתיים וחותכים ל־6 חטיפים.'], store:'נשמרים 4 ימים במקרר, ואפשר להקפיא.' },
 
     /* ---- מתוקים ---- */
     { id:'fluff', n:'מוס חלבון בנפח ענק', t:'d', k:120, p:24, m:8, s:'קערה גדולה אחת (עם מים)', ing:['powder'],
@@ -594,15 +597,16 @@ section.step{display:flex;flex-direction:column;gap:12px}
   if(!data.start){ data.start = (data.log.length ? data.log[0].t : Date.now()); }
 
   data.start = dayStart(data.start) - new Date(data.start).getDay()*86400000; save();
-  // One-time catch-up (7.12.2026): last week's three workouts counted, so this is week 2.
-  if(!data.seed2){
-    var seeded = [[2026,10,30,'A'],[2026,11,2,'B'],[2026,11,4,'C']].map(function(x){ return { t: new Date(x[0], x[1], x[2], 18, 0).getTime(), c: x[3], ex: 8, min: 10 }; });
-    var have = {}; data.log.forEach(function(l){ have[l.t + '|' + l.c] = 1; });
-    seeded.forEach(function(l){ if(!have[l.t + '|' + l.c]) data.log.push(l); });
+  /* חד-פעמי: אימוני שבוע שעבר (29.11 עד 5.12), שלושה מעגלים של 15 דקות. הכניסות קבועות, ולכן מיזוג מהענן לא יכפיל אותן. */
+  if(!data.seed1){
+    data.seed1 = 1;
+    [[2026,10,29,'A'],[2026,11,1,'B'],[2026,11,3,'C']].forEach(function(x){
+      var t = new Date(x[0], x[1], x[2], 18, 0).getTime();
+      if(!data.log.some(function(l){ return l.t === t && l.c === x[3]; })) data.log.push({ t: t, c: x[3], ex: 12, min: 15 });
+    });
     data.log.sort(function(a,b){ return a.t - b.t; });
-    var wk1 = new Date(2026, 10, 29).getTime();
-    if(data.start > wk1) data.start = wk1;
-    data.seed2 = 1; save();
+    data.start = Math.min(data.start, new Date(2026, 10, 29).getTime());
+    save();
   }
   var fType = 'all', showAll = false;
   var sel = { time: 10, circuit: null };
