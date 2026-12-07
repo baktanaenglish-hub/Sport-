@@ -197,6 +197,15 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .pl li b{display:block}
 .pl li span{color:var(--muted);font-size:14px}
 .pl li em{font-style:normal;color:var(--link);font-size:14px;font-weight:500}
+.nf-types{display:flex;flex-wrap:wrap;gap:8px}
+.nf-types .ghost{min-height:44px;padding:6px 14px}
+.nf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.nf-list li{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;min-height:48px}
+.nf-list .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.nf-list .t small{display:block;color:var(--muted);font-size:13px}
+.nf-list button{flex:none;min-width:44px;min-height:44px;border:0;background:transparent;color:var(--muted);border-radius:12px;font-size:20px}
+.nf-set summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link);font-weight:500}
+.nf-form{display:flex;flex-direction:column;gap:12px;padding-top:6px}
 @media (prefers-reduced-motion: reduce){ .bar i,.ring .prog{transition:none} }
 </style>
 </head>
@@ -285,6 +294,33 @@ section.step{display:flex;flex-direction:column;gap:12px}
     <h1>מתכונים לשבוע</h1>
     <p class="hint">מכינים בזמן הפנוי כדי שברגע של עייפות יהיה משהו מוכן. הכול מחומרי גלם רגילים וזולים: קוטג׳, ביצים, שיבולת שועל, חומוס, בננות, ואבקת החלבון שכבר יש לך בבית.</p>
   </header>
+
+  <section class="step" aria-labelledby="fn">
+    <h2 id="fn">מה אכלתי</h2>
+    <div class="panel">
+      <label class="field" for="nfText">מה אכלת?
+        <input id="nfText" type="text" enterkeyhint="send" autocomplete="off" placeholder="למשל: חביתה משתי ביצים ופרוסת לחם">
+      </label>
+      <div class="nf-types" id="nfTypes" role="group" aria-label="סוג הארוחה"></div>
+      <button class="go" id="nfSend" type="button">הוספה ליומן התזונה</button>
+      <p class="note" id="nfMsg" aria-live="polite"></p>
+      <ul class="nf-list" id="nfList"></ul>
+      <details class="nf-set">
+        <summary>חיבור לאפליקציית התזונה</summary>
+        <div class="nf-form">
+          <label class="field" for="nfUrl">כתובת השרת
+            <input id="nfUrl" type="url" dir="ltr" autocomplete="off" placeholder="https://...">
+          </label>
+          <label class="field" for="nfKey">מפתח גישה
+            <input id="nfKey" type="password" dir="ltr" autocomplete="off">
+          </label>
+          <button class="ghost" id="nfSave" type="button">שמירה</button>
+          <p class="note" id="nfConn" aria-live="polite"></p>
+          <p class="note">הכתובת והמפתח נשמרים רק בטלפון הזה. הם לא עולים לענן ולא נכנסים לקוד.</p>
+        </div>
+      </details>
+    </div>
+  </section>
 
   <section class="step" aria-labelledby="f2">
     <h2 id="f2">1. מה את אוהבת?</h2>
@@ -726,12 +762,18 @@ section.step{display:flex;flex-direction:column;gap:12px}
         (bad ? '<span class="tag">יש בו משהו שלא אוהבת</span>' : '') + '</div>' +
         '<p class="srv"></p>' +
         '<details><summary>מצרכים והכנה</summary><div class="body"><h4>מצרכים</h4><ul class="il"></ul><h4>הכנה</h4><ol class="st"></ol><p class="sto"></p></div></details>' +
-        '<div class="acts"><button type="button" class="ghost prepbtn" aria-pressed="' + inPrep + '">' + (inPrep ? 'בהכנה ✓' : 'להכנה') + '</button></div>';
+        '<div class="acts"><button type="button" class="ghost prepbtn" aria-pressed="' + inPrep + '">' + (inPrep ? 'בהכנה ✓' : 'להכנה') + '</button><button type="button" class="ghost atebtn">אכלתי</button></div>';
       item.querySelector('h3').textContent = r.n;
       item.querySelector('.srv').textContent = 'מנה: ' + r.s;
       r.list.forEach(function(x){ var l = document.createElement('li'); l.textContent = x; item.querySelector('.il').appendChild(l); });
       r.steps.forEach(function(x){ var l = document.createElement('li'); l.textContent = x; item.querySelector('.st').appendChild(l); });
       if(r.store) item.querySelector('.sto').textContent = r.store; else item.querySelector('.sto').remove();
+      var ab = item.querySelector('.atebtn');
+      ab.onclick = function(){
+        nfEnqueue({ text: r.n, serving: r.s, kcal: r.k, protein: r.p, type: r.t, recipe: r.id });
+        ab.textContent = 'נרשם ✓'; ab.disabled = true;
+        setTimeout(function(){ ab.textContent = 'אכלתי'; ab.disabled = false; }, 2500);
+      };
       var pb = item.querySelector('.prepbtn');
       pb.onclick = function(){
         var ix = data.prep.indexOf(r.id);
@@ -778,7 +820,56 @@ section.step{display:flex;flex-direction:column;gap:12px}
     if(chosen.length){ var n = document.createElement('p'); n.className = 'note'; n.textContent = 'מסמנים מה שכבר יש בבית. הסימון נשמר.'; wrap.appendChild(n); }
   }
 
-  function renderFood(){ renderPrefs(); renderRecipes(); renderPrep(); }
+  /* ---------- nutrition log (UI only; sending is not wired yet) ---------- */
+  // The link settings live under their own key on purpose: `data` is pushed to the cloud, the access key must stay on this phone.
+  var NF_LINK = 'nutritionLink', NF_QUEUE = 'nutritionQueue', nfType = '';
+  function nfRead(k, def){ try { return JSON.parse(localStorage.getItem(k)) || def; } catch(e){ return def; } }
+  function nfWrite(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  // The one place to connect to the nutrition server later. Resolve when it was accepted, reject otherwise.
+  function nutritionSend(entry, link){ return Promise.reject(new Error('not-wired')); }
+  function renderNutrition(){
+    var tw = $('nfTypes'); tw.innerHTML = '';
+    Object.keys(TYPES).forEach(function(k){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = TYPES[k];
+      b.setAttribute('aria-pressed', nfType === k ? 'true' : 'false');
+      b.onclick = function(){ nfType = nfType === k ? '' : k; renderNutrition(); };
+      tw.appendChild(b);
+    });
+    var q = nfRead(NF_QUEUE, []), ul = $('nfList'); ul.innerHTML = '';
+    q.forEach(function(e){
+      var li = document.createElement('li'), t = document.createElement('span'), sm = document.createElement('small'), x = document.createElement('button');
+      t.className = 't'; t.appendChild(document.createTextNode(e.text));
+      sm.textContent = (e.type ? TYPES[e.type] + ' · ' : '') + (e.kcal ? e.kcal + ' קל׳, ' + e.protein + ' ג׳ חלבון · ' : '') + 'ממתין לשליחה'; t.appendChild(sm);
+      x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'מחיקת הרישום: ' + e.text);
+      x.onclick = function(){ nfWrite(NF_QUEUE, nfRead(NF_QUEUE, []).filter(function(i){ return i.id !== e.id; })); renderNutrition(); };
+      li.appendChild(t); li.appendChild(x); ul.appendChild(li);
+    });
+    var link = nfRead(NF_LINK, {});
+    if(document.activeElement !== $('nfUrl')) $('nfUrl').value = link.url || '';
+    if(document.activeElement !== $('nfKey')) $('nfKey').value = link.key || '';
+    $('nfConn').textContent = link.url && link.key ? 'הפרטים נשמרו. השליחה בפועל עוד לא מחוברת.' : 'עוד לא הוגדר חיבור.';
+  }
+  $('nfSend').onclick = function(){
+    var txt = $('nfText').value.trim(), msg = $('nfMsg');
+    if(!txt){ msg.textContent = 'כותבים קודם מה אכלת.'; $('nfText').focus(); return; }
+    nfEnqueue({ text: txt, type: nfType });
+    $('nfText').value = ''; nfType = '';
+  };
+  // Every "I ate this" (free text or a recipe) goes through here. Recipes carry kcal/protein/serving.
+  function nfEnqueue(e){
+    var q = nfRead(NF_QUEUE, []);
+    e.id = Date.now() + '-' + Math.random().toString(36).slice(2, 6); e.at = Date.now();
+    q.push(e); nfWrite(NF_QUEUE, q);
+    $('nfMsg').textContent = 'נשמר בטלפון: ' + e.text + '. השליחה ליומן התזונה עוד לא מחוברת, והרישום מחכה ברשימה.';
+    renderNutrition();
+  }
+  $('nfText').onkeydown = function(e){ if(e.key === 'Enter'){ e.preventDefault(); $('nfSend').click(); } };
+  $('nfSave').onclick = function(){
+    nfWrite(NF_LINK, { url: $('nfUrl').value.trim(), key: $('nfKey').value.trim() });
+    renderNutrition();
+  };
+
+  function renderFood(){ renderNutrition(); renderPrefs(); renderRecipes(); renderPrep(); }
 
   $('copyShop').onclick = function(){
     var out = [];
