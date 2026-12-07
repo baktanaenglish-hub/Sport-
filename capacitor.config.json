@@ -1,1 +1,1 @@
-{ "appId": "com.baktana.shortworkout", "appName": "אימון קצר", "webDir": "www" }
+{ "appId": "com.baktana.shortworkout", "appName": "אימון קצר", "webDir": "www", "plugins": { "CapacitorHttp": { "enabled": true } } }
