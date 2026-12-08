@@ -77,6 +77,9 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .card[data-k="A"]{--g:linear-gradient(135deg,#17406b,#0e1d33)}
 .card[data-k="B"]{--g:linear-gradient(135deg,#5a2a63,#1b1233)}
 .card[data-k="C"]{--g:linear-gradient(135deg,#0f5a58,#0b2326)}
+.card[data-k="D"]{--g:linear-gradient(135deg,#6b3a14,#2a1608)}
+.card[data-k="E"]{--g:linear-gradient(135deg,#1f4d8f,#101a3a)}
+.card[data-k="F"]{--g:linear-gradient(135deg,#4a5a14,#1b2108)}
 
 .badge{display:inline-block;margin-inline-start:8px;font-family:var(--font-body);font-size:12px;font-weight:500;background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;vertical-align:middle}
 
@@ -196,6 +199,8 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .pl ol{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .pl li b{display:block}
 .pl li span{color:var(--muted);font-size:14px}
+.demo{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--soft);color:var(--link);font-weight:700;font-size:15px;text-decoration:none}
+.demo svg{width:16px;height:16px;fill:currentColor}
 .pl li em{font-style:normal;color:var(--link);font-size:14px;font-weight:500}
 .nf-types{display:flex;flex-wrap:wrap;gap:8px}
 .nf-types .ghost{min-height:44px;padding:6px 14px}
@@ -391,6 +396,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
       <div class="num" id="num" aria-live="off">0</div>
     </div>
     <p class="cue" id="exCue"></p>
+    <a class="demo" id="demo" target="_blank" rel="noopener" hidden>הדגמה</a>
     <p class="next" id="next"></p>
   </div>
   <div class="ctrls">
@@ -429,21 +435,61 @@ section.step{display:flex;flex-direction:column;gap:12px}
       { n: 'סקוואט', r: '12 חזרות', c: 'רגליים ברוחב הכתפיים, ישבן אחורה כאילו יושבת על כיסא, חזה פתוח.' },
       { n: 'גשר אגן', r: '12 חזרות', c: 'שוכבת על הגב, ברכיים כפופות. מרימה אגן ומהדקת ישבן למעלה.' },
       { n: 'מכרע לאחור', r: '8 לכל רגל', c: 'צעד אחורה וירידה איטית. מחליפה רגל באמצע הזמן.' },
-      { n: 'פלאנק על הברכיים', r: 'החזקה 20–30 שניות', c: 'גוף ישר מהברכיים עד הראש, בטן מכווצת קלות, נשימה רגועה.' }
+      { n: 'סקוואט סומו', r: '12 חזרות', c: 'רגליים רחבות מהכתפיים, בהונות החוצה. יורדת ישר למטה ודוחפת דרך העקבים.' },
+      { n: 'הרמת רגל בשכיבה על הצד', r: '12 לכל רגל', c: 'שוכבת על הצד, רגל עליונה ישרה עולה לאט ויורדת לאט. מחליפה צד באמצע.' },
+      { n: 'עלייה על מדרגה', r: '8 לכל רגל', c: 'כיסא יציב או מדרגה נמוכה. עולה בלי להישען על הידיים, יורדת לאט. מחליפה רגל באמצע.' }
     ]},
     B: { name: 'גוף עליון וליבה', ex: [
       { n: 'שכיבות סמיכה על הקיר', r: '8–10 חזרות', c: 'ידיים על הקיר בגובה הכתפיים, גוף ישר, ירידה איטית עם המרפקים.' },
       { n: 'חתירה', r: '12 חזרות', c: 'כפיפה קדימה עם גב ישר, בקבוקי מים ביד. מושכת מרפקים לאחור.' },
       { n: 'Bird-dog', r: '8 לכל צד', c: 'על ארבע. מושיטה יד ורגל נגדיות בלי להזיז את האגן. מחליפה צד באמצע.' },
-      { n: 'Dead bug', r: '8 לכל צד', c: 'שוכבת על הגב. מורידה לאט יד ורגל נגדיות, הגב התחתון נשאר צמוד לרצפה.' }
+      { n: 'Dead bug', r: '8 לכל צד', c: 'שוכבת על הגב. מורידה לאט יד ורגל נגדיות, הגב התחתון נשאר צמוד לרצפה.' },
+      { n: 'הרחבת טריצפס עם בקבוק', r: '10 חזרות', c: 'בקבוק בשתי ידיים מאחורי הראש, מיישרת מרפקים כלפי מעלה לאט.' },
+      { n: 'פתיחת כתפיים לאחור', r: '12 חזרות', c: 'כפיפה קלה קדימה, בקבוקים ביד. פותחת ידיים לצדדים ומקרבת שכמות.' }
     ]},
     C: { name: 'כל הגוף', ex: [
       { n: 'סקוואט עם הרמת ידיים', r: '12 חזרות', c: 'יורדת לסקוואט, ובעלייה מרימה ידיים מעל הראש.' },
       { n: 'דחיפת כתפיים', r: '10 חזרות', c: 'בקבוקי מים או משקולות קלות. דוחפת מעלה בלי לקמר את הגב.' },
       { n: 'מכרע צדדי', r: '8 לכל צד', c: 'צעד לצד, ישבן אחורה, רגל אחת ישרה. מחליפה צד באמצע.' },
-      { n: 'פלאנק', r: 'החזקה 20–30 שניות', c: 'על המרפקים או על הברכיים, לפי מה שמרגיש טוב.' }
+      { n: 'פלאנק', r: 'החזקה 20–30 שניות', c: 'על המרפקים או על הברכיים, לפי מה שמרגיש טוב.' },
+      { n: 'ג׳אמפינג ג׳ק בלי קפיצה', r: '30 שניות', c: 'צעד לצד והרמת ידיים, חוזרת למרכז. קצב נוח, בלי קפיצות.' },
+      { n: 'הליכה במקום עם ברכיים גבוהות', r: '30 שניות', c: 'מרימה ברך עד גובה האגן, ידיים מתנדנדות. קצב נוח.' }
+    ]},
+    D: { name: 'ישבן וירכיים', ex: [
+      { n: 'גשר אגן על רגל אחת', r: '8 לכל רגל', c: 'שוכבת על הגב, רגל אחת ישרה באוויר. מרימה אגן ומהדקת ישבן. מחליפה רגל באמצע.' },
+      { n: 'בעיטת חמור', r: '12 לכל רגל', c: 'על ארבע. דוחפת עקב לתקרה בלי לקמר את הגב התחתון. מחליפה רגל באמצע.' },
+      { n: 'Fire hydrant', r: '12 לכל צד', c: 'על ארבע. מרימה ברך לצד בלי להזיז את האגן. מחליפה צד באמצע.' },
+      { n: 'סקוואט עם עצירה', r: '10 חזרות', c: 'יורדת לאט, עוצרת 3 שניות למטה ועולה. הברכיים בכיוון הבהונות.' },
+      { n: 'מכרע קדימה', r: '8 לכל רגל', c: 'צעד גדול קדימה וירידה איטית. דוחפת בעקב ומחזירה. מחליפה רגל באמצע.' },
+      { n: 'הרמת עקבים', r: '15 חזרות', c: 'עומדת, אפשר להיאחז בקיר. עולה על קצות האצבעות, עוצרת רגע ויורדת לאט.' }
+    ]},
+    E: { name: 'כתפיים וידיים', ex: [
+      { n: 'הרמות צד', r: '12 חזרות', c: 'בקבוקים ביד, מרימה ידיים לצדדים עד גובה הכתפיים, מרפקים מעט כפופים.' },
+      { n: 'הרמות קדימה', r: '10 חזרות', c: 'בקבוקים ביד, מרימה ידיים ישרות קדימה עד גובה הכתפיים ויורדת לאט.' },
+      { n: 'כפיפת מרפקים', r: '12 חזרות', c: 'בקבוקים ביד, מרפקים צמודים לגוף. מקפלת ומורידה לאט.' },
+      { n: 'בעיטת טריצפס', r: '10 חזרות', c: 'כפיפה קדימה, מרפק צמוד לגוף. מיישרת את היד לאחור ומחזירה לאט.' },
+      { n: 'דחיפת כתפיים בישיבה', r: '10 חזרות', c: 'יושבת על כיסא עם גב ישר. דוחפת בקבוקים מעלה ויורדת לאט.' },
+      { n: 'מעגלים קטנים עם ידיים', r: '20 קדימה ו־20 אחורה', c: 'ידיים פשוטות לצדדים, מעגלים קטנים וקצביים. כתפיים רחוקות מהאוזניים.' }
+    ]},
+    F: { name: 'ליבה וגב יציב', ex: [
+      { n: 'פלאנק צדדי על הברך', r: 'החזקה 15–20 שניות לכל צד', c: 'שוכבת על הצד, נשענת על המרפק והברך. מרימה אגן לקו ישר. מחליפה צד באמצע.' },
+      { n: 'חתול-פרה', r: '10 חזרות', c: 'על ארבע. מקמרת את הגב כלפי מעלה, ואז מורידה בטן ומרימה מבט. נשימה איטית.' },
+      { n: 'נגיעות עקב', r: '10 לכל צד', c: 'שוכבת על הגב, ברכיים כפופות. נוגעת בעקב עם היד מצד לצד, בטן מכווצת קלות.' },
+      { n: 'גשר אגן עם צעידה', r: '8 לכל רגל', c: 'בגשר גבוה מרימה ברך לסירוגין בלי להפיל את האגן.' },
+      { n: 'סופרמן', r: '10 חזרות', c: 'שוכבת על הבטן. מרימה יד ורגל נגדיות מעט מהרצפה, עוצרת רגע ומחליפה.' },
+      { n: 'ברך למרפק בעמידה', r: '10 לכל צד', c: 'עומדת, מרימה ברך ומקרבת אליה מרפק נגדי. קצב נוח, בלי קפיצות.' }
     ]}
   };
+  var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  function demoUrl(e){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(e.n + ' הדגמה תרגיל'); }
+  var KEYS = Object.keys(CIRCUITS);
+  var PER = 4;
+  /* בכל אימון נבחרים 4 תרגילים מתוך 6, ובכל פעם שהמעגל חוזר החלון זז, כך שהשילוב משתנה */
+  function exFor(k){
+    var pool = CIRCUITS[k].ex, n = data.log.filter(function(l){ return l.c === k; }).length, off = (n * 2) % pool.length, o = [];
+    for(var i=0;i<PER;i++) o.push(pool[(off + i) % pool.length]);
+    return o;
+  }
   var TIMES = [ {min:5, rounds:1}, {min:10, rounds:2}, {min:15, rounds:3}, {min:20, rounds:5} ];
 
   /* ---------- food data ---------- */
@@ -610,6 +656,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
   var fType = 'all', showAll = false;
   var sel = { time: 10, circuit: null };
+  var cur = null;
   var run = null, timer = null, audio = null, wake = null;
 
   function weekStart(d){
@@ -621,8 +668,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
   function suggested(){
     var last = data.log.length ? data.log[data.log.length-1].c : null;
-    var order = ['A','B','C'];
-    return last ? order[(order.indexOf(last)+1) % 3] : 'A';
+    return last && KEYS.indexOf(last) > -1 ? KEYS[(KEYS.indexOf(last)+1) % KEYS.length] : 'A';
   }
   function rounds(){ return TIMES.filter(function(t){ return t.min === sel.time; })[0].rounds; }
   function totalSecs(r){ return READY + r * 4 * WORK + (r * 4 - 1) * REST; }
@@ -630,7 +676,10 @@ section.step{display:flex;flex-direction:column;gap:12px}
   var ART = {
     A: '<path d="M8 8c0-3 2-5 4-5s4 2 4 5l-1 6 2 7M9 14l-2 7M7 11h10"/>',
     B: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
-    C: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 10l5-2 5 2M9 21l3-7 3 7"/>'
+    C: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 10l5-2 5 2M9 21l3-7 3 7"/>',
+    D: '<path d="M5 20c2-6 4-9 7-9s5 3 7 9M9 11c0-3 1-6 3-6s3 3 3 6"/>',
+    E: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M4 6l5 2M20 6l-5 2M9 21l3-6 3 6"/>',
+    F: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'
   };
   function weekNo(){ return Math.max(1, Math.floor((weekStart(new Date()) - data.start) / (7*86400000)) + 1); }
   function doneThisWeek(k){
@@ -660,14 +709,14 @@ section.step{display:flex;flex-direction:column;gap:12px}
     var sug = suggested();
     if(!sel.circuit) sel.circuit = sug;
     var cw = $('cards'); cw.innerHTML = '';
-    ['A','B','C'].forEach(function(k){
-      var c = CIRCUITS[k], ok = doneThisWeek(k);
+    KEYS.forEach(function(k){
+      var c = CIRCUITS[k], xs = exFor(k), ok = doneThisWeek(k);
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'card'; b.setAttribute('data-k', k); b.setAttribute('aria-pressed', String(sel.circuit === k));
       var status = ok ? '<span class="st ok"><i></i>הושלם השבוע</span>' : (k === sug ? '<span class="st"><i></i>הבא בתור</span>' : '<span class="st"><i></i>מוכן</span>');
       b.innerHTML = '<span class="art"><svg viewBox="0 0 24 24" aria-hidden="true">' + ART[k] + '</svg></span><span class="in">' + status +
-        '<span><h3>' + c.name + '</h3><span class="ex">' + c.ex.map(function(e){ return e.n; }).join(' · ') + '</span>' +
-        '<span class="nums" style="display:block">' + c.ex.length + ' תרגילים · ' + (r * c.ex.length) + ' סטים · ' + mins + ' דקות</span></span></span>';
+        '<span><h3>' + c.name + '</h3><span class="ex">' + xs.map(function(e){ return e.n; }).join(' · ') + '</span>' +
+        '<span class="nums" style="display:block">' + xs.length + ' תרגילים · ' + (r * xs.length) + ' סטים · ' + mins + ' דקות</span></span></span>';
       b.onclick = function(){ sel.circuit = k; renderHome(); };
       cw.appendChild(b);
     });
@@ -687,11 +736,11 @@ section.step{display:flex;flex-direction:column;gap:12px}
       dw.appendChild(el);
     }
     var sug = suggested(), pl = $('planList'); pl.innerHTML = '';
-    ['A','B','C'].forEach(function(k){
-      var c = CIRCUITS[k], d = document.createElement('details'); d.className = 'pl';
+    KEYS.forEach(function(k){
+      var c = CIRCUITS[k], nx = exFor(k), d = document.createElement('details'); d.className = 'pl';
       if(k === sug) d.open = true;
-      d.innerHTML = '<summary><span>' + 'אבג'['ABC'.indexOf(k)] + '. ' + c.name + (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</span><span class="wk">' + CHEV + '</span></summary><ol>' +
-        c.ex.map(function(e){ return '<li><b>' + e.n + '</b><em>' + e.r + '</em><br><span>' + e.c + '</span></li>'; }).join('') + '</ol>';
+      d.innerHTML = '<summary><span>' + 'אבגדהו'[KEYS.indexOf(k)] + '. ' + c.name + (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</span><span class="wk">' + CHEV + '</span></summary><ol>' +
+        c.ex.map(function(e){ return '<li><b>' + e.n + (nx.indexOf(e) > -1 ? ' <span class="badge">באימון הבא</span>' : '') + '</b><em>' + e.r + '</em><br><span>' + e.c + '</span><br><a class="demo" target="_blank" rel="noopener" href="' + demoUrl(e) + '">' + PLAY + 'הדגמה</a></li>'; }).join('') + '</ol>';
       pl.appendChild(d);
     });
     renderHist();
@@ -912,7 +961,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
 
   /* ---------- run ---------- */
   function buildPhases(){
-    var c = CIRCUITS[sel.circuit], r = rounds(), ph = [];
+    var c = { ex: cur }, r = rounds(), ph = [];
     ph.push({ type: 'ready', dur: READY });
     for(var i=0;i<r;i++){
       for(var j=0;j<c.ex.length;j++){
@@ -948,6 +997,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   function startRun(){
     try { var AC = window.AudioContext || window.webkitAudioContext; if(AC && !audio) audio = new AC(); if(audio && audio.state === 'suspended') audio.resume(); } catch(e){}
     try { if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wake = w; }).catch(function(){}); } catch(e){}
+    cur = exFor(sel.circuit);
     var ph = buildPhases();
     run = { phases: ph, i: 0, paused: false, remain: ph[0].dur, endAt: Date.now() + ph[0].dur*1000, lastSec: -1, workDone: 0, startedAt: Date.now(), total: ph.reduce(function(a,p){return a+p.dur;},0) };
     show('run');
@@ -959,8 +1009,9 @@ section.step{display:flex;flex-direction:column;gap:12px}
   var CIRC = 2 * Math.PI * 44;
   $('prog').style.strokeDasharray = CIRC;
 
+  function setDemo(e){ var a = $('demo'); a.href = demoUrl(e); a.innerHTML = PLAY + 'הדגמה: ' + e.n; a.hidden = false; }
   function renderRun(newPhase){
-    var p = run.phases[run.i], c = CIRCUITS[sel.circuit];
+    var p = run.phases[run.i], c = { ex: cur };
     var stage = $('stage');
     stage.className = 'stage' + (p.type === 'rest' ? ' rest' : '');
     var r = rounds();
@@ -971,6 +1022,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         $('exName').textContent = c.ex[0].n;
         $('exReps').textContent = c.ex[0].r;
         $('exCue').textContent = c.ex[0].c;
+        setDemo(c.ex[0]);
         $('next').textContent = 'מתמקמות ונושמות.';
       } else if(p.type === 'work'){
         var e = c.ex[p.ex];
@@ -978,6 +1030,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         $('exName').textContent = e.n;
         $('exReps').textContent = e.r;
         $('exCue').textContent = e.c;
+        setDemo(e);
         var nxt = run.phases[run.i+1];
         $('next').textContent = nxt ? 'אחרי זה: מנוחה' : 'זה התרגיל האחרון.';
       } else {
@@ -986,6 +1039,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         $('exName').textContent = 'נושמות';
         $('exReps').textContent = '';
         $('exCue').textContent = '';
+        setDemo(ne);
         $('next').textContent = 'הבא: ' + ne.n + ' (' + ne.r + ')';
       }
     }
@@ -1041,7 +1095,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     } else {
       run.paused = false; run.endAt = Date.now() + run.remain*1000; this.textContent = 'הפסקה (היא קראה לי)';
       var p = run.phases[run.i];
-      $('phase').textContent = p.type === 'rest' ? 'מנוחה' : (p.type === 'ready' ? 'מתחילות בעוד רגע' : 'תרגיל ' + (p.ex+1) + ' מתוך 4');
+      $('phase').textContent = p.type === 'rest' ? 'מנוחה' : (p.type === 'ready' ? 'מתחילות בעוד רגע' : 'תרגיל ' + (p.ex+1) + ' מתוך ' + PER);
     }
   };
   $('skip').onclick = function(){ if(run && !run.paused) nextPhase(); else if(run){ run.paused = false; $('pause').textContent = 'הפסקה (היא קראה לי)'; nextPhase(); } };
