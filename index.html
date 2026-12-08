@@ -199,6 +199,8 @@ section.step{display:flex;flex-direction:column;gap:12px}
 .pl ol{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .pl li b{display:block}
 .pl li span{color:var(--muted);font-size:14px}
+.demo{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--soft);color:var(--link);font-weight:700;font-size:15px;text-decoration:none}
+.demo svg{width:16px;height:16px;fill:currentColor}
 .pl li em{font-style:normal;color:var(--link);font-size:14px;font-weight:500}
 .nf-types{display:flex;flex-wrap:wrap;gap:8px}
 .nf-types .ghost{min-height:44px;padding:6px 14px}
@@ -394,6 +396,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
       <div class="num" id="num" aria-live="off">0</div>
     </div>
     <p class="cue" id="exCue"></p>
+    <a class="demo" id="demo" target="_blank" rel="noopener" hidden>הדגמה</a>
     <p class="next" id="next"></p>
   </div>
   <div class="ctrls">
@@ -477,6 +480,8 @@ section.step{display:flex;flex-direction:column;gap:12px}
       { n: 'ברך למרפק בעמידה', r: '10 לכל צד', c: 'עומדת, מרימה ברך ומקרבת אליה מרפק נגדי. קצב נוח, בלי קפיצות.' }
     ]}
   };
+  var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  function demoUrl(e){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(e.n + ' הדגמה תרגיל'); }
   var KEYS = Object.keys(CIRCUITS);
   var PER = 4;
   /* בכל אימון נבחרים 4 תרגילים מתוך 6, ובכל פעם שהמעגל חוזר החלון זז, כך שהשילוב משתנה */
@@ -735,7 +740,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
       var c = CIRCUITS[k], nx = exFor(k), d = document.createElement('details'); d.className = 'pl';
       if(k === sug) d.open = true;
       d.innerHTML = '<summary><span>' + 'אבגדהו'[KEYS.indexOf(k)] + '. ' + c.name + (k === sug ? '<span class="badge">הבא בתור</span>' : '') + '</span><span class="wk">' + CHEV + '</span></summary><ol>' +
-        c.ex.map(function(e){ return '<li><b>' + e.n + (nx.indexOf(e) > -1 ? ' <span class="badge">באימון הבא</span>' : '') + '</b><em>' + e.r + '</em><br><span>' + e.c + '</span></li>'; }).join('') + '</ol>';
+        c.ex.map(function(e){ return '<li><b>' + e.n + (nx.indexOf(e) > -1 ? ' <span class="badge">באימון הבא</span>' : '') + '</b><em>' + e.r + '</em><br><span>' + e.c + '</span><br><a class="demo" target="_blank" rel="noopener" href="' + demoUrl(e) + '">' + PLAY + 'הדגמה</a></li>'; }).join('') + '</ol>';
       pl.appendChild(d);
     });
     renderHist();
@@ -1004,6 +1009,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
   var CIRC = 2 * Math.PI * 44;
   $('prog').style.strokeDasharray = CIRC;
 
+  function setDemo(e){ var a = $('demo'); a.href = demoUrl(e); a.innerHTML = PLAY + 'הדגמה: ' + e.n; a.hidden = false; }
   function renderRun(newPhase){
     var p = run.phases[run.i], c = { ex: cur };
     var stage = $('stage');
@@ -1016,6 +1022,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         $('exName').textContent = c.ex[0].n;
         $('exReps').textContent = c.ex[0].r;
         $('exCue').textContent = c.ex[0].c;
+        setDemo(c.ex[0]);
         $('next').textContent = 'מתמקמות ונושמות.';
       } else if(p.type === 'work'){
         var e = c.ex[p.ex];
@@ -1023,6 +1030,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         $('exName').textContent = e.n;
         $('exReps').textContent = e.r;
         $('exCue').textContent = e.c;
+        setDemo(e);
         var nxt = run.phases[run.i+1];
         $('next').textContent = nxt ? 'אחרי זה: מנוחה' : 'זה התרגיל האחרון.';
       } else {
@@ -1031,6 +1039,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
         $('exName').textContent = 'נושמות';
         $('exReps').textContent = '';
         $('exCue').textContent = '';
+        setDemo(ne);
         $('next').textContent = 'הבא: ' + ne.n + ' (' + ne.r + ')';
       }
     }
