@@ -1248,6 +1248,7 @@ section.step{display:flex;flex-direction:column;gap:12px}
     $('cloudIn').hidden = !cfg || !!cloud.user;
     $('cloudOut').hidden = !cfg || !cloud.user;
     if(cloud.user) $('cUser').textContent = cloud.user.email;
+    if(typeof GI !== 'undefined' && GI && typeof giRender === 'function'){ giRender(); giFlush(); }
   }
   function cloudInit(){
     if(cloud.api) return cloud.api;
@@ -1327,11 +1328,12 @@ section.step{display:flex;flex-direction:column;gap:12px}
     $('giCode').value = c;
     $('giOff').hidden = !c;
     var n = giQueue().length;
-    if(!c) giMsg('לא מחובר.');
+    if(!c && cloud.user) giMsg('מחובר דרך החשבון. האימון הבא יירשם אוטומטית.');
+    else if(!c) giMsg('לא מחובר. מתחברים לחשבון (סנכרון לענן) והאימונים יירשמו אוטומטית.');
     else if(!$('giMsg').textContent) giMsg(n ? 'ממתינים לשליחה: ' + n + '.' : 'מחובר. האימון הבא יירשם אוטומטית.');
   }
   function giAdd(t, circuit, mins, ex, completed){
-    if(!giOk(giGet(GI.code))) return;
+    if(!cloud.user && !giOk(giGet(GI.code))) return;
     var cn = CIRCUITS[circuit] ? CIRCUITS[circuit].name : '';
     var q = giQueue();
     q.push({
@@ -1346,7 +1348,21 @@ section.step{display:flex;flex-direction:column;gap:12px}
   }
   function giFlush(){
     var code = giGet(GI.code), cfg = window.FIREBASE_CONFIG;
-    if(GI.busy || !cfg || !giOk(code) || !giQueue().length) return;
+    if(GI.busy || !cfg || !giQueue().length) return;
+    if(cloud.user){
+      // Signed in (same Firebase account as the goals app): write straight into the account, no code or rules needed
+      GI.busy = true;
+      cloudInit().then(function(a){
+        var q = giQueue(), box = {};
+        q.forEach(function(it){ box[it.id] = { text: it.text, date: it.date, note: it.note, created: it.created }; });
+        return a.F.setDoc(a.F.doc(a.db, 'users', cloud.user.uid), { inbox: box }, { merge: true }).then(function(){
+          giSaveQ(giQueue().filter(function(x){ return !box[x.id]; }));
+          giMsg('האימון נשלח לאפליקציית היעדים ✓');
+        });
+      }).catch(function(){ giMsg('אין חיבור כרגע. האימון יישלח כשיהיה אינטרנט.'); }).then(function(){ GI.busy = false; });
+      return;
+    }
+    if(!giOk(code)) return;
     GI.busy = true;
     var base = 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/inbox/' + code + '/items';
     (function next(){
